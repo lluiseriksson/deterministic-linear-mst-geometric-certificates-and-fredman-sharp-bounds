@@ -1,0 +1,44 @@
+{
+  "graphs": [
+    {
+      "discarded_supported": 55,
+      "exact_msf_preserved": true,
+      "filtered_size": 11,
+      "forest_size": 11,
+      "graph": "K_12_filter",
+      "m": 66,
+      "n": 12,
+      "unsupported_size": 0
+    },
+    {
+      "discarded_supported": 105,
+      "exact_msf_preserved": true,
+      "filtered_size": 15,
+      "forest_size": 15,
+      "graph": "K_16_filter",
+      "m": 120,
+      "n": 16,
+      "unsupported_size": 0
+    },
+    {
+      "discarded_supported": 171,
+      "exact_msf_preserved": true,
+      "filtered_size": 19,
+      "forest_size": 19,
+      "graph": "K_20_filter",
+      "m": 190,
+      "n": 20,
+      "unsupported_size": 0
+    },
+    {
+      "discarded_supported": 49,
+      "exact_msf_preserved": true,
+      "filtered_size": 15,
+      "forest_size": 15,
+      "graph": "K_8_8_filter",
+      "m": 64,
+      "n": 16,
+      "unsupported_size": 0
+    }
+  ]
+}

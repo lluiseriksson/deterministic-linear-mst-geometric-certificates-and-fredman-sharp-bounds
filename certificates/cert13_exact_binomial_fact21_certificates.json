@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "binom_C_m_plus_n_n": 495,
+      "exact_inequality_holds": true,
+      "m": 8,
+      "n": 4,
+      "p": 20,
+      "q": 28
+    },
+    {
+      "binom_C_m_plus_n_n": 15504,
+      "exact_inequality_holds": true,
+      "m": 15,
+      "n": 5,
+      "p": 22,
+      "q": 38
+    },
+    {
+      "binom_C_m_plus_n_n": 593775,
+      "exact_inequality_holds": true,
+      "m": 24,
+      "n": 6,
+      "p": 24,
+      "q": 48
+    },
+    {
+      "binom_C_m_plus_n_n": 76904685,
+      "exact_inequality_holds": true,
+      "m": 32,
+      "n": 8,
+      "p": 28,
+      "q": 56
+    },
+    {
+      "binom_C_m_plus_n_n": 10272278170,
+      "exact_inequality_holds": true,
+      "m": 40,
+      "n": 10,
+      "p": 31,
+      "q": 63
+    }
+  ]
+}

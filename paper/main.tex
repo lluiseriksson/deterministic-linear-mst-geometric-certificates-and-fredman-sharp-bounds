@@ -1,0 +1,416 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\MSF}{\mathrm{MSF}}
+\newcommand{\Bor}{\mathrm{Bor}}
+
+\title{\textbf{Sharp Geometric-Horizon Parameterization, Exact Pairwise Fredman\\
+Extremality, and Zero-$O(\cdot)$ Comparison Certificates for\\
+Deterministic Linear-Time Minimum Spanning Trees}}
+
+\author{Lluis Eriksson\thanks{Independent Researcher. Research, constructive formal verification in Lean~4.36.0, zero-float exact rational certificate verification, adversarial testing, and manuscript typesetting were conducted with transparent assistance from Google Antigravity. Code is released under MIT; manuscript and figures under CC-BY-4.0. Repository: \nolinkurl{https://github.com/lluiseriksson/deterministic-linear-mst-geometric-certificates-and-fredman-sharp-bounds} (\texttt{v1.0.0}).}}
+
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a landmark result of November 2026, Khanna, Putterman, and Song~\cite{KPS2026} proved that the deterministic comparison complexity of the minimum spanning tree (MST) problem is linear, $T^*(m, n) = O(m)$, settling the classical problem via Pettie and Ramachandran's optimal reduction~\cite{PR2002}.
+Their recursive portal-spoke certificate procedure uses a polynomial depth schedule $t_d = \gamma d^3$, $r_d = 8 t_d^3$ and hides all multiplicative constants, recursion sums, and preprocessing Bor\r{u}vka phase counts inside asymptotic $O_\varepsilon(\cdot)$ notation.
+In this paper we analyze the exact finite-dimensional combinatorics and non-asymptotic constants of the portal-spoke certification framework, proving three sharp, zero-$O(\cdot)$ structural theorems backed by $20$ constructive Lean~4.36.0 theorems and $16$ zero-float rational certificates.
+First, we sharpen three combinatorial building blocks: (i) in any $t$-block $\times$ $t$-round monotone preference schedule, the exact maximum number of bad rounds per edge is strictly $2t - 1$ (attained for every $t \ge 1$) rather than $2t$; (ii) greedy frequency covering of $n$ sets of size $r^2$ uses at most $\frac{2r^2 - 2r + 1}{r^3} n < \frac{2n}{r}$ portals; and (iii) for Fredman's maxima-vector theorem~\cite{GYY80}, we prove the exact pairwise count $|\mathcal{X}(S_1, S_2)| = |S_1||S_2| - c(c-1)$ ($c = |S_1 \cap S_2|$) and determine the exact extremal maximum $M(n, 2) = \lfloor(n^2 + n + 2)/3\rfloor$ ($n \ge 3$), strictly separating Fredman's bound $\binom{n+1}{2}$ by an asymptotic factor of $2/3$.
+Second, we expose a hidden factorial polylogarithmic blowup in polynomial schedules: because $r_d^2 t_d \propto d^{21}$, the KPS $d^3$ schedule incurs $\sum_{d \ge 1} d^{21}/4^{d-1} > 1.547 \times 10^{17}$ and $\sum_{d \ge 1} d^{20.5}/2^{d-1} > 5.860 \times 10^{22}$, forcing $C_{1/8}^{\mathrm{KPS}} > 7.882 \times 10^{33}$ and $k_{\Bor} \ge 230$ Bor\r{u}vka phases.
+Replacing $t_d = \gamma d^3$ by a geometric-horizon schedule $t_d = \lceil \gamma \rho^{d-1} \rceil$, $r_d = 2\kappa t_d^3$ is jointly stable across all five recursion series if and only if $1 < \rho < \kappa^{1/13}$ (sharp critical exponent), collapsing every polylogarithmic sum into closed-form rational geometric series.
+Third, at the certified optimum $(\theta, \varepsilon, \kappa, \rho, \gamma) = (1/2, 7/16, 32, 13/10, 80)$, we reduce $C_\varepsilon$ by a certified factor exceeding $4.779 \times 10^{16}\times$ (to $C_{7/16} < 1.650 \times 10^{17}$), eliminate $106$ Bor\r{u}vka preprocessing phases ($230 \to 124$), establish an explicit zero-$O(\cdot)$ master comparison bound $T^*(m, n) \le 670\,m$ accounting for every subroutine from first principles, and certify end-to-end Bor\r{u}vka, portal-spoke, and cycle-support filtering invariance on canonical graphs.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Determining the worst-case deterministic comparison complexity $T^*(m, n)$ of computing a minimum spanning forest (MSF) on an undirected $n$-vertex, $m$-edge graph with opaque real weights stood open for a century after Bor\r{u}vka's 1926 algorithm~\cite{Boruvka1926,Yao1975,FT1987,Chazelle2000}.
+While Koml\'os~\cite{Komlos1985} proved that $O(m)$ comparisons suffice to \emph{verify} a candidate spanning tree, and Karger, Klein, and Tarjan~\cite{KKT1995} achieved expected linear time via random sampling and filtering, the best deterministic comparison bound remained Chazelle's $O(m\alpha(m, n))$~\cite{Chazelle2000} until Pettie and Ramachandran~\cite{PR2002} proved that a uniform deterministic pointer-machine algorithm runs in optimal $O(T^*(m, n))$ time.
+On November 23, 2026, Khanna, Putterman, and Song~\cite{KPS2026} resolved the problem unconditionally by proving $T^*(m, n) = O(m)$ through a recursive deterministic \emph{portal-spoke certificate procedure} satisfying
+\begin{equation}
+  |F| + |U(F)| + \sum_{i=1}^{\ell} |E_i| \;\le\; \varepsilon m + C_\varepsilon \sqrt{m n},
+  \label{eq:kps-cert}
+\end{equation}
+where $F \subseteq E(G)$ is an admissible forest, $U(F)$ is the set of edges unsupported by $F$, and $E_1, \dots, E_\ell$ are the edge sets passed to exact recursive MSF calls.
+Preceding~\eqref{eq:kps-cert} by $k_{\Bor}$ Bor\r{u}vka phases reduces the non-isolated vertex count to $n' \le n / 2^{k_{\Bor}}$; choosing $k_{\Bor}$ large enough that $C_\varepsilon \sqrt{m n'} \le (\theta - \varepsilon) m$ yields the linear halving recurrence $T(m) \le \sum_i T(m_i) + B m$ with $\sum_i m_i \le \theta m$ ($\theta = 1/2$ in~\cite{KPS2026}).
+
+Despite settling the asymptotic complexity, the original analysis of~\cite{KPS2026} leaves open the exact finite-dimensional tightness of its combinatorial primitives and hides the magnitude of $C_\varepsilon$, $k_{\Bor}$, and the linear comparison constant inside $O_\varepsilon(\cdot)$.
+Our investigation uncovers a striking phenomenon: the polynomial depth schedule $t_d = \gamma d^3$, $r_d = 8 t_d^3$ used in~\cite{KPS2026} triggers a hidden \emph{factorial polylogarithmic blowup} $\sum_{d \ge 1} d^{21}/4^{d-1} > 1.547 \times 10^{17}$ and $\sum_{d \ge 1} d^{20.5}/2^{d-1} > 5.860 \times 10^{22}$ that inflates $C_{1/8}$ past $7.882 \times 10^{33}$ and requires at least $k_{\Bor} = 230$ Bor\r{u}vka phases.
+By shifting to a slow geometric schedule $t_d = \lceil \gamma \rho^{d-1} \rceil$, $r_d = 2\kappa t_d^3$ inside its sharp stability domain $1 < \rho < \kappa^{1/13}$ and tracking every constant in exact rational arithmetic, we establish three zero-$O(\cdot)$ theorems:
+
+\begin{enumerate}
+  \item \textbf{Exact Portal-Spoke Combinatorics and Pairwise Fredman Extremality (Theorem~\ref{thm:comb}).}
+  We prove the exact bad-round ceiling $2t - 1$ (tight for every $t \ge 1$), the sharpened greedy portal bound $\frac{2r^2 - 2r + 1}{r^3} n$, and the exact pairwise maxima-vector maximum $M(n, 2) = \lfloor(n^2 + n + 2)/3\rfloor$ ($n \ge 3$), strictly below Fredman's $\binom{n+1}{2}$ by a factor of $2/3$.
+
+  \item \textbf{Polylogarithmic Blowup vs.\ Optimal Geometric-Horizon Stability (Theorem~\ref{thm:geom}).}
+  We certify the $10^{17}$--$10^{22}$ factorial blowup of polynomial schedules, prove that $1 < \rho < \kappa^{1/13}$ is the exact sharp stability domain for geometric-horizon schedules, and derive closed-form rational upper bounds for all five recursion sums.
+
+  \item \textbf{Zero-$O(\cdot)$ Bor\r{u}vka Compression, $T^*(m, n) \le 670\,m$, and Graph Certificates (Theorem~\ref{thm:master}).}
+  We certify a $> 4.779 \times 10^{16}\times$ reduction in $C_\varepsilon$, a $106$-phase Bor\r{u}vka reduction ($230 \to 124$), an explicit zero-$O(\cdot)$ linear comparison constant $T^*(m, n) \le 670\,m$ (deriving explicit constants for BFPRT \texttt{PICK} batch selection, projection-record admissibility, Claim~3.12 preference estimation, and Koml\'os verification), and end-to-end exact graph certificates.
+\end{enumerate}
+
+\section{Exact Portal-Spoke Combinatorics and Pairwise Fredman Extremality}
+\label{sec:comb}
+
+In the certificate procedure of~\cite{KPS2026}, a call at recursion level $d \ge 1$ executes $t^2$ rounds partitioned into $t$ blocks of $t$ rounds.
+Within each block, spokes remain fixed and forest connectivity only grows, so every edge's preferred action profile is monotone of the form $\mathtt{P}^{p_b}\mathtt{F}^{t - p_b}$ ($0 \le p_b \le t$) in each block $b \in [t]$.
+A round is \emph{bad} for edge $e$ if it is either the last $\mathtt{P}$ round in its block, or an $\mathtt{F}$ round inside the last block $b^*$ containing any $\mathtt{F}$.
+In batch processing, each vertex $v$ selects $k = r^2$ lightest admissible neighbor representatives $S_v$; portals are chosen greedily while some vertex hits $\ge r$ uncovered $k$-sets, followed by one vertex from each remaining uncovered set.
+To bound the number of possible preference histories,~\cite{KPS2026} invokes Fredman's maxima-vector theorem~\cite{GYY80}: for $m$ nonempty subsets $S_1, \dots, S_m \subseteq [n]$, the set $\mathcal{X}(S_1, \dots, S_m) := \{(\max_\pi S_1, \dots, \max_\pi S_m) : \pi \in \mathfrak{S}_n\}$ satisfies $|\mathcal{X}(S_1, \dots, S_m)| \le \binom{n + m - 1}{m}$.
+
+\begin{theorem}[Sharp Bad-Round Ceiling, Greedy Portal Bound, and Pairwise Fredman Extremality]
+\label{thm:comb}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Exact $2t - 1$ bad-round ceiling:} For every $t \ge 1$ and every monotone block profile $(p_1, \dots, p_t) \in \{0, \dots, t\}^t$, the number of bad rounds satisfies
+  \begin{equation}
+    B(p_1, \dots, p_t) \;\le\; 2t - 1 \;<\; 2t,
+    \label{eq:bad-rounds}
+  \end{equation}
+  with exact equality attained for every $t \ge 1$ (e.g., $(p_1, \dots, p_{t-1}, p_t) = (t, \dots, t, 0)$ and $(t, \dots, t, 1)$).
+  In particular, the worst-case bad-round fraction is $(2t - 1)/t^2$ (strictly resolving the degenerate $t = 1$ case where $2t = 2 > t^2 = 1$).
+
+  \item[\textup{(b)}] \emph{Sharpened greedy portal bound:} For every $r \ge 2$ and every collection of at most $n$ subsets $S_v \subseteq V$ of size $r^2$, greedy frequency covering selects $a$ high-frequency portals ($\ge r$ uncovered sets each) and $u$ residual portals satisfying $ar + u \le n$ and $u r^2 \le n(r - 1)$, whence the total portal set $P'$ obeys
+  \begin{equation}
+    |P'| \;\le\; a + u \;\le\; \frac{2r^2 - 2r + 1}{r^3}\,n \;<\; \frac{2n}{r}.
+    \label{eq:portal-sharp}
+  \end{equation}
+
+  \item[\textup{(c)}] \emph{Exact pairwise Fredman extremality:} For any two nonempty subsets $S_1, S_2 \subseteq [n]$ with $p = |S_1 \setminus S_2|$, $q = |S_2 \setminus S_1|$, and $c = |S_1 \cap S_2|$, the exact number of reachable maxima pairs is
+  \begin{equation}
+    |\mathcal{X}(S_1, S_2)| \;=\; p q + (p + q)c + c \;=\; |S_1|\,|S_2| - c(c - 1).
+    \label{eq:pairwise-exact}
+  \end{equation}
+  Maximizing over all pairs of nonempty subsets of $[n]$ yields $M(2, 2) = 2$ and, for every $n \ge 3$,
+  \begin{equation}
+    M(n, 2) \;:=\; \max_{S_1, S_2 \neq \emptyset}\,|\mathcal{X}(S_1, S_2)| \;=\; \left\lfloor \frac{n^2 + n + 2}{3} \right\rfloor,
+    \qquad
+    \lim_{n \to \infty} \frac{M(n, 2)}{\binom{n + 1}{2}} \;=\; \frac{2}{3},
+    \label{eq:pairwise-max}
+  \end{equation}
+  strictly below Fredman's multiplicity ceiling $\binom{n + 1}{2}$ for all $n \ge 2$ (Lean~\texttt{thm06}--\texttt{thm10}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Proof of \textup{(a)}.}
+If no block contains $\mathtt{F}$, each of the $t$ blocks has one bad $\mathtt{P}$ round, totaling $t \le 2t - 1$.
+Otherwise, let $b^* \in [t]$ be the last block containing at least one $\mathtt{F}$, and let $f = t - p_{b^*} \in [1, t]$ be its $\mathtt{F}$-count.
+Each block $b \neq b^*$ contributes at most one bad $\mathtt{P}$ round and zero bad $\mathtt{F}$ rounds, totaling at most $t - 1$.
+Inside block $b^*$, if $f = t$ then $p_{b^*} = 0$, contributing $0$ bad $\mathtt{P}$ rounds and $t$ bad $\mathtt{F}$ rounds; if $1 \le f \le t - 1$, block $b^*$ contributes $1$ bad $\mathtt{P}$ round and $f$ bad $\mathtt{F}$ rounds, totaling $1 + f \le t$.
+Summing yields $B \le (t - 1) + t = 2t - 1$, attained whenever $p_b \ge 1$ for all $b \neq b^*$ and $p_{b^*} \in \{0, 1\}$ (Lean~\texttt{thm01}--\texttt{thm02}, Certificate~\texttt{cert01}).
+
+\medskip
+\noindent\emph{Proof of \textup{(b)}.}
+Each of the $a$ greedy portals covers at least $r$ previously uncovered sets, leaving $u$ uncovered sets, so $ar + u \le n$.
+Upon termination of the greedy loop, each of the $n$ vertices lies in at most $r - 1$ uncovered sets, so total remaining incidences satisfy $u r^2 \le n(r - 1)$.
+Multiplying $ar + u \le n$ by $r^2$ and $u r^2 \le n(r - 1)$ by $r - 1$ and summing gives
+\[
+  (a + u) r^3 \;=\; (a r^3 + u r^2) + u r^2(r - 1) \;\le\; n r^2 + n(r - 1)^2 \;=\; (2r^2 - 2r + 1) n \;<\; 2 r^2 n
+\]
+for all $r \ge 2$ (Lean~\texttt{thm03}, Certificate~\texttt{cert02}).
+
+\medskip
+\noindent\emph{Proof of \textup{(c)}.}
+A pair $(x, y) \in S_1 \times S_2$ occurs as $(\max_\pi S_1, \max_\pi S_2)$ for some $\pi \in \mathfrak{S}_n$ if and only if: (i) $x = y \in S_1 \cap S_2$ ($c$ diagonal pairs, realized by placing $x$ first in $\pi$), or (ii) $x \neq y$ and it is \emph{not} the case that both $x \in S_1 \cap S_2$ and $y \in S_1 \cap S_2$ (since whichever of two common elements ranks higher in $\pi$ dominates the other in both sets; conversely, if $x \notin S_2$, placing $x$ above $y$ above all remaining elements realizes $(x, y)$, and symmetrically if $y \notin S_1$).
+Subtracting the $c(c - 1)$ ordered distinct pairs inside $(S_1 \cap S_2)^2$ from $|S_1||S_2| = (p+c)(q+c)$ proves~\eqref{eq:pairwise-exact} (Lean~\texttt{thm06}).
+
+For the upper bound~\eqref{eq:pairwise-max}, put $s = p + q$ so $s + c \le n$.
+Two elementary AM--GM inequalities give $12 pq \le 3 s^2$ and $4(s + 2)c \le (s + 2)^2 + 4 c^2$.
+Adding $8sc + 4c + 4$ to their sum yields
+\[
+  4 \cdot 3(pq + sc + c) + 4 \;\le\; 4\bigl((s + c)^2 + (s + c) + 2\bigr) \;\le\; 4(n^2 + n + 2),
+\]
+whence $3(pq + sc + c) \le n^2 + n + 2$ (Lean~\texttt{thm07}).
+Conversely, for every $n \ge 3$, writing $n = 3k + r$ ($k \ge 1$, $r \in \{0, 1, 2\}$) and setting $(p, q, c) = (k, k, k)$ for $r = 0$, $(k, k, k + 1)$ for $r = 1$, and $(k, k + 1, k + 1)$ for $r = 2$ satisfies $p + q + c = n$, $p + c \ge 1$, $q + c \ge 1$, and achieves equality $pq + (p+q)c + c = \lfloor(n^2 + n + 2)/3\rfloor$ across all three residue classes (Lean~\texttt{thm08}--\texttt{thm09}, Certificates~\texttt{cert03}--\texttt{cert04}).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_fredman_extremality_and_bad_rounds.png}
+  \caption{\textbf{Exact combinatorial sharpenings (Theorem~\ref{thm:comb}).}
+  \textup{(a)} Exact pairwise maxima-vector maximum $M(n, 2) = \lfloor(n^2 + n + 2)/3\rfloor$ vs.\ Fredman's bound $\binom{n+1}{2}$ across $n \in [3, 24]$, showing the exact $1/3$ asymptotic slack (Certificate~\texttt{cert04}).
+  \textup{(b)} Sharp bad-round fraction $(2t - 1)/t^2$ vs.\ $2/t$, exhaustively verified over all $(t+1)^t$ monotone block profiles for $t \le 5$ (Certificate~\texttt{cert01}).}
+  \label{fig:comb}
+\end{figure}
+
+\section{Polylogarithmic Blowup vs.\ Geometric-Horizon Parameterization}
+\label{sec:geom}
+
+Consider a general parameterization of Algorithm~1 of~\cite{KPS2026} at recursion depth $d \ge 1$ with block parameter $t_d \ge 1$ and portal-covering parameter $r_d = 2\kappa t_d^3$ for an integer contraction factor $\kappa \ge 2$.
+In any call $c$ on $n_c$ vertices, each of the $t_c$ batch updates adds at most $2 n_c / r_c$ portals (even tighter by Theorem~\ref{thm:comb}(b)), so $|P| \le 2 t_c n_c / r_c$; summing across all $t_c^2$ child calls yields total child vertices at most $t_c^2 (2 t_c n_c / r_c) = n_c / \kappa$ (Lean~\texttt{thm04}).
+By induction, the total vertex count $n_d$ and total edge count $m_d$ across all calls at depth $d \ge 1$ satisfy
+\begin{equation}
+  n_d \;\le\; \frac{n}{\kappa^{d-1}},
+  \qquad
+  m_d \;\le\; m,
+  \qquad
+  \sum_{c\text{ at depth }d} \sqrt{m_c n_c} \;\le\; \sqrt{m_d n_d} \;\le\; \frac{\sqrt{m n}}{\kappa^{(d-1)/2}}.
+  \label{eq:level-shrink}
+\end{equation}
+Moreover, since the root graph has no isolated vertices, $n \le 2m$ implies $n^2 \le 2mn$, so $n_d \le \sqrt{2mn}/\kappa^{d-1}$ unconditionally (Lean~\texttt{thm19}).
+
+Tracking every constant explicitly without $O(\cdot)$:
+\begin{itemize}
+  \item \textbf{History cardinality (Lemma~3.10 of~\cite{KPS2026}):} Using $\ln(1 + x) \le \sqrt{x}$ and Fact~2.1 ($\binom{m+n}{n} \le e^{2\sqrt{mn}}$, certified in exact integers via $(p+q)^{m+n} \ge \binom{m+n}{n} p^n q^m$ in Certificate~\texttt{cert13}), the three components (spokes, forests, and Fredman preference vectors) satisfy $\ln|\mathcal{H}_c| \le (2 + 3\sqrt{2})\,t_c^2\sqrt{m_c n_c}$.
+  \item \textbf{Total errors $E_{\mathrm{tot}}$ (Lemma~3.11 + Claim~3.12 of~\cite{KPS2026}):} By Theorem~\ref{thm:comb}(a), the bad-round fraction is at most $(2t_c - 1)/t_c^2 < 2/t_c$, so the deterministic schedule $\rho^*$ plus preference estimation incur at most
+  \begin{equation}
+    E_c \;\le\; \frac{2 + 3\sqrt{2}}{\ln 2}\,t_c^2\sqrt{m_c n_c} + \left(1 + \frac{2}{\ln 2}\right)\frac{m_c}{t_c}
+    \;<\; 10\,t_c^2\sqrt{m_c n_c} + 4\,\frac{m_c}{t_c}
+    \label{eq:exact-err}
+  \end{equation}
+  errors in call $c$ (Lean~\texttt{thm20} certifies $(2 + 3\sqrt{2})/\ln 2 < 10$ and $1 + 2/\ln 2 < 4$ via $\sqrt{2} < 1415/1000$ and $\ln 2 > 693/1000$).
+  \item \textbf{Total edge budget $|F| + |U(F)| + \sum_i |E_i|$:} Combining $|F| \le n - 1 \le \sqrt{2mn}$, $|U(F)| \le E_{\mathrm{tot}}$, rejected-edge MSF inputs $\le E_{\mathrm{tot}}$, and non-rejected exact MSF inputs $\sum_c [(2t_c^2 + t_c)(n_c - 1) + t_c r_c^2 n_c] \le \sum_{d \ge 1} (2t_d^2 + t_d + 4\kappa^2 t_d^7)\sqrt{2mn}/\kappa^{d-1}$ yields the completely explicit zero-$O(\cdot)$ bound
+  \begin{equation}
+    |F| + |U(F)| + \sum_{i=1}^\ell |E_i|
+    \le m\sum_{d \ge 1}\frac{8}{t_d}
+    + \sqrt{mn}\!\left[\sqrt{2} + 20\sum_{d \ge 1}\frac{t_d^2}{\kappa^{(d-1)/2}} + \sqrt{2}\sum_{d \ge 1}\frac{4\kappa^2 t_d^7 + 2t_d^2 + t_d}{\kappa^{d-1}}\right]\!.
+    \label{eq:exact-budget}
+  \end{equation}
+  \item \textbf{Non-MSF comparison budget (zero-$O(\cdot)$):}
+  Each edge enters at most one batch across the recursion ($\sum |B| \le m$).
+  In Lemma~3.3 of~\cite{KPS2026}, applying Blum--Floyd--Pratt--Rivest--Tarjan \texttt{PICK}~\cite{BFPRT1973} ($\le 5.4305 N$ comparisons for median plus $N$ to partition into halves of size $\le \lfloor N/2 \rfloor$ after testing the pivot, hence $\le 7N$ per level) gives $\le 14 d_v$ comparisons on the main recursion spine plus $\le 14 d_v$ across disjoint quota-$1$ searches per vertex $v$, totaling $\sum_v 28 d_v = 56|B|$ per batch and $\le 56 m$ globally, plus $\le t_d n_d \le \sqrt{2}\,t_d\kappa^{-(d-1)/2}\sqrt{m n'}$ spoke-update comparisons summed across depth $d$ (using the root bound $n_d \le \sqrt{2 m n'}/\kappa^{d-1}$ so isolated portals in child calls need not satisfy $n_c \le 2 m_c$).
+  At vertex $v$ ($d_v \ge 1$), Lemma~3.3 runs $\le 2 r_c^2 (\log_2(d_v + 1) + 1) \le 4 r_c^2 \sqrt{d_v}$ successful admissibility tests; two Cauchy--Schwarz steps give $\le 4\sqrt{2}\, r_c^2 \sqrt{t_c m_c n_c}$ tests per call, each checking $2(d - 1)$ spokes at depth $d$, totaling $\le 32\sqrt{2}\,\kappa^2 (d - 1) t_d^{13/2} \kappa^{-(d-1)/2} \sqrt{m n'}$ comparisons.
+  Each failed admissibility test scans from the root to its first invalid projection level $d_c$ ($2 d_c$ spoke comparisons), costing $\sum_c 2 d_c E_c \le m \sum_{d \ge 1} \frac{8d}{t_d} + 20 \sum_{d \ge 1} \frac{d t_d^2}{\kappa^{(d-1)/2}} \sqrt{m n'}$.
+  In Claim~3.12 of~\cite{KPS2026}, since the preference ground set has size $\le 2 n_c$, $\ln |\mathcal{A}| \le 2\sqrt{2 m_i n_c}$, so round $i$ samples $|S^*| = \lceil 2 t_c (\ln |\mathcal{A}| + 1)\rceil \le 6 t_c \sqrt{m_i n_c} + 2 t_c + 1$ edges ($4\sqrt{2} < 6$); splitting undirected path-max queries at the LCA for Koml\'os's directed algorithm~\cite{Komlos1985} ($|Q| \le 2|S^*|$) takes $\le 5 n_c + n_c \log_2(1 + 2|S^*|/n_c) + |S^*| \le 5 n_c + 5|S^*|$ comparisons (using $\log_2(1+x) \le 2x$) plus $2|S^*|$ spoke comparisons $= 5 n_c + 7|S^*|$. Summing over $t_c^2$ rounds and all nonempty calls at depth $d$ (using $5 t_d^2 n_d \le 5\sqrt{2}\,t_d^2 \sqrt{m n'}/\kappa^{d-1} \le 8 t_d^2\sqrt{m n'}/\kappa^{(d-1)/2}$ and $1 \le \sqrt{m_c n_c}$) yields $\le (14 t_d^3 + 57 t_d^2)\kappa^{-(d-1)/2}\sqrt{m n'}$ comparisons at depth $d$.
+\end{itemize}
+
+\begin{theorem}[Polylogarithmic Factorial Blowup vs.\ Optimal Geometric-Horizon Stability]
+\label{thm:geom}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Factorial blowup of polynomial schedules:} For any polynomial schedule $t_d = \gamma d^p$, convergence of the failed-admissibility comparison series $\sum_{d \ge 1} d/t_d$ requires $p \ge 3$ among integer exponents.
+  At the KPS parameters $(p, \kappa) = (3, 4)$ ($t_d = \gamma d^3$, $r_d = 8 t_d^3$), the dominant MSF and admissibility series obey the exact zero-float lower bounds (Lean~\texttt{thm14}, Certificate~\texttt{cert06}):
+  \begin{equation}
+    \sum_{d \ge 1} \frac{d^{21}}{4^{d-1}} > 1.547 \times 10^{17} \;\;(\text{peak } d=15),
+    \qquad
+    \sum_{d \ge 1} \frac{d^{20.5}}{2^{d-1}} > 5.860 \times 10^{22} \;\;(\text{peak } d=30).
+    \label{eq:poly-blowup}
+  \end{equation}
+
+  \item[\textup{(b)}] \emph{Sharp geometric stability domain $1 < \rho < \kappa^{1/13}$:} For the geometric-horizon schedule $t_d = \lceil \gamma \rho^{d-1} \rceil$ ($\gamma \ge 1$, $\rho > 1$) and $r_d = 2\kappa t_d^3$ ($\kappa \ge 2$), all recursion series in~\eqref{eq:exact-budget} and the non-MSF comparison bound converge simultaneously if and only if
+  \begin{equation}
+    1 \;<\; \rho \;<\; \kappa^{1/13},
+    \label{eq:crit-exp}
+  \end{equation}
+  where the admissibility ratio $q_{\mathrm{adm}} := \rho^{13/2}/\sqrt{\kappa} < 1$ strictly implies the MSF ratio $q_{\mathrm{msf}} := \rho^7/\kappa < 1$ (Lean~\texttt{thm11}).
+
+  \item[\textup{(c)}] \emph{Closed-form rational sums:} Writing $\gamma_+ := \gamma + 1$ so that $\gamma \rho^{d-1} \le t_d \le \gamma_+ \rho^{d-1}$ for all $d \ge 1$, every series in~\eqref{eq:exact-budget} and the comparison bound collapses to an explicit rational function of $(\gamma, \rho, \kappa)$:
+  \begin{align}
+    \sum_{d \ge 1} \frac{8}{t_d} &\le \frac{8\rho}{\gamma(\rho - 1)}, &
+    \sum_{d \ge 1} \frac{8d}{t_d} &\le \frac{8\rho^2}{\gamma(\rho - 1)^2}, \nonumber\\
+    \sum_{d \ge 1} \frac{t_d^7}{\kappa^{d-1}} &\le \frac{\gamma_+^7}{1 - \rho^7/\kappa}, &
+    \sum_{d \ge 1} \frac{(d - 1)\,t_d^{13/2}}{\kappa^{(d-1)/2}} &\le \frac{\gamma_+^{13/2}}{(1 - \rho^{13/2}/\sqrt{\kappa})^2}.
+    \label{eq:geom-closed}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~\textup{(a)}, $\sum_{d \ge 1} d/d^p = \zeta(p - 1)$ converges iff $p > 2$, forcing $p \ge 3$ among integer exponents.
+The partial sums over $1 \le d \le 60$ (for $d^{21}/4^{d-1}$) and $1 \le d \le 100$ (for $d^{20.5}/2^{d-1}$, using exact integer lower bounds $\lfloor 10^6 \sqrt{d} \rfloor / 10^6 \le \sqrt{d}$) are certified in Certificate~\texttt{cert06}; even the single $d = 15$ term $15^{21}/4^{14} > 10^{16}$ and squared $d = 30$ term $30^{41}/2^{58} > 10^{42}$ (i.e.\ $30^{20.5}/2^{29} > 10^{21}$) are certified directly inside Lean~\texttt{thm14}.
+For~\textup{(b)}, since $t_d = \Theta(\rho^{d-1})$ and $\rho > 1$, the five series converge iff $\rho^{-1} < 1$, $\rho^2/\sqrt{\kappa} < 1$, $\rho^7/\kappa < 1$, and $\rho^{13/2}/\sqrt{\kappa} < 1$; since $\rho > 1$, $\rho^{13} < \kappa \implies \rho^7 < \rho^{13}/\rho^6 < \kappa$ (Lean~\texttt{thm11}) and $\rho^4 < \rho^{13} < \kappa$, making $1 < \rho < \kappa^{1/13}$ both necessary and sufficient.
+For~\textup{(c)}, since $\rho^{d-1} \ge 1$, $\gamma \rho^{d-1} \le \lceil \gamma \rho^{d-1} \rceil < \gamma \rho^{d-1} + 1 \le (\gamma + 1)\rho^{d-1}$, and the closed-form bounds follow directly from $\sum_{d \ge 1} q^{d-1} = (1 - q)^{-1}$ and $\sum_{d \ge 1} d q^{d-1} = (1 - q)^{-2}$ for $0 < q < 1$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_polylog_blowup_vs_geometric_horizon.png}
+  \caption{\textbf{Polylogarithmic factorial blowup vs.\ geometric-horizon stability (Theorem~\ref{thm:geom}).}
+  \textup{(a)} Per-level recursion terms across depths $d \in [1, 40]$: KPS $d^3$ polynomial terms surge past $10^{16}$ (MSF) and $10^{21}$ (admissibility), whereas our geometric schedule $(\kappa=32, \rho=1.30)$ decays monotonically with closed-form MSF sum $1.24$.
+  \textup{(b)} Exact stability phase diagram showing the sharp critical curve $\rho = \kappa^{1/13}$ vs.\ the MSF-only boundary $\rho = \kappa^{1/7}$ (Certificate~\texttt{cert07}).}
+  \label{fig:geom}
+\end{figure}
+
+\section{Zero-\texorpdfstring{$O(\cdot)$}{O(.)} Bor\texorpdfstring{\r{u}}{u}vka Compression, Master Recurrence, and Certificates}
+\label{sec:master}
+
+Given~\eqref{eq:kps-cert} with explicit constant $C_\varepsilon$, executing $k_{\Bor}$ Bor\r{u}vka phases reduces the non-isolated vertex count to $n' \le n / 2^{k_{\Bor}}$ (Lean~\texttt{thm05}), so using $n \le 2m$,
+\[
+  C_\varepsilon \sqrt{m n'} \;\le\; C_\varepsilon \sqrt{2}\, 2^{-k_{\Bor}/2}\, m.
+\]
+For a target edge-contraction factor $\theta \in (0, 1)$ (so $\sum_i m_i \le \theta m$ across all recursive exact-MSF calls plus $F \cup U(F)$), we require $\varepsilon < \theta$ and $2 C_\varepsilon^2 \le (\theta - \varepsilon)^2 2^{k_{\Bor}}$.
+Crucially, because $C_\varepsilon \propto \gamma_+^7 \propto \varepsilon^{-7}$, increasing $\varepsilon$ toward $\theta$ slashes $C_\varepsilon$ by a seventh power while tightening $(\theta - \varepsilon)$ only linearly.
+Jointly optimizing $(\theta, \varepsilon, \kappa, \rho)$ over exact rational grids (Certificate~\texttt{cert15}) reveals that $\theta = 1/2$ with $\varepsilon = 7/16$, $\kappa = 32$, $\rho = 13/10$, $\gamma = 80$ minimizes the effective Bor\r{u}vka master multiplier $k_{\Bor}/(1 - \theta) = 248$.
+
+\begin{theorem}[Zero-$O(\cdot)$ Bor\r{u}vka Compression and Explicit Linear Constant $T^*(m, n) \le 670\,m$]
+\label{thm:master}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Certified $> 4.779 \times 10^{16}\times$ constant reduction and $106$-phase Bor\r{u}vka compression:}
+  At $\theta = 1/2$, the original KPS $d^3$ parameterization ($\varepsilon = 1/8$, $\kappa = 4$, $\gamma = 128$) satisfies the exact lower bounds $C_{1/8}^{\mathrm{KPS}} > 7.882 \times 10^{33}$ and $k_{\Bor}^{\mathrm{KPS}} \ge 230$ (even at its tightened $\gamma = 77$, $C_{1/8} > 2.247 \times 10^{32}$ and $k_{\Bor} \ge 219$).
+  By contrast, our geometric-horizon schedule $(\varepsilon = 7/16, \kappa = 32, \rho = 13/10, \gamma = 80)$ satisfies the exact zero-float upper bounds (Lean~\texttt{thm12}--\texttt{thm16}, Certificate~\texttt{cert08}):
+  \begin{equation}
+    C_{7/16}^{\mathrm{geom}} \;<\; 1.650 \times 10^{17},
+    \qquad
+    \frac{C_{1/8}^{\mathrm{KPS}}}{C_{7/16}^{\mathrm{geom}}} \;>\; 4.779 \times 10^{16},
+    \qquad
+    k_{\Bor}^{\mathrm{geom}} \;=\; 124 \;=\; k_{\Bor}^{\mathrm{KPS}} - 106.
+    \label{eq:compression}
+  \end{equation}
+
+  \item[\textup{(b)}] \emph{Explicit zero-$O(\cdot)$ linear comparison bound:}
+  Using $2m$ comparisons per Bor\r{u}vka phase, at most $56 m$ total comparisons for Lemma~3.3 batch selection via BFPRT \texttt{PICK}~\cite{BFPRT1973}, at most $\frac{8\rho^2}{\gamma(\rho-1)^2} m = \frac{169}{90} m < 2 m$ comparisons for failed admissibility tests (Lean~\texttt{thm15}), strictly fewer than $2 m$ comparisons for outer Koml\'os verification~\cite{Komlos1985} of $U(F)$ on the contracted graph $G'$ with $n' \le 2m/2^{k_{\Bor}^{\mathrm{joint}}}$ vertices (Lean~\texttt{thm20}), and $k_{\Bor}^{\mathrm{joint}} = 137$ Bor\r{u}vka phases to simultaneously enforce $C_{7/16}\sqrt{m n'} \le m/16$ and crush the exact sum $C_{\mathrm{comp}}\sqrt{m n'}$ of all four $\sqrt{m n'}$ non-MSF comparison tails below $1 \cdot m$, the multi-branch master recurrence $T(m) \le \sum_i T(m_i) + B m$ ($\sum_i m_i \le m/2$, $B = 2 k_{\Bor}^{\mathrm{joint}} + 61 = 335$) yields (Lean~\texttt{thm17}--\texttt{thm18}, Certificate~\texttt{cert09}):
+  \begin{equation}
+    T^*(m, n) \;\le\; 2 B m \;=\; 670\,m
+    \qquad (\text{all } m\text{-edge multigraphs without isolated vertices}).
+    \label{eq:explicit-670}
+  \end{equation}
+
+  \item[\textup{(c)}] \emph{End-to-end zero-float graph certificates:}
+  On canonical complete and bipartite weighted graphs ($K_8$, $K_{12}$, $K_{16}$, $K_{20}$, $K_{6,6}$, $K_{8,8}$), exact integer implementations of Bor\r{u}vka contraction, Lemma~3.2 portal-spoke batch selection, and cycle-support filtering certify $2 n' \le n$, $\le 2m$ comparisons per Bor\r{u}vka phase, $|P'| r^3 \le (2r^2 - 2r + 1) n$, $77\%$--$90\%$ single-pass edge elimination, and exact preservation $\MSF(G) = \MSF(G[F \cup U(F)])$ (Certificates~\texttt{cert10}--\texttt{cert12}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~\textup{(a)} follows by substituting $(\varepsilon, \kappa, \rho, \gamma) = (7/16, 32, 13/10, 80)$ into~\eqref{eq:exact-budget} and~\eqref{eq:geom-closed} via exact rational arithmetic: $\frac{8 \cdot 13}{80 \cdot 3} = \frac{13}{30} < \frac{7}{16}$ (Lean~\texttt{thm15}), $q_{\mathrm{msf}} = 13^7 / (32 \cdot 10^7) < 1/5$ so $(1 - q_{\mathrm{msf}})^{-1} < 5/4$ (Lean~\texttt{thm13}), yielding $C_{7/16}^{\mathrm{geom}} < 1.650 \times 10^{17}$ and $2(16 C_{7/16}^{\mathrm{geom}})^2 < 2^{124}$, whereas the $60$-term rational lower bound on $C_{1/8}^{\mathrm{KPS}}$ exceeds $7.882 \times 10^{33}$ and violates $2(8 C_{1/8}^{\mathrm{KPS}}/3)^2 \le 2^{229}$ (Lean~\texttt{thm16}, Certificate~\texttt{cert08}).
+
+For~\textup{(b)}, at $(\kappa, \rho, \gamma) = (32, 13/10, 80)$ ($\gamma_+ = 81$, $\gamma_+^{13/2} = 9 \cdot 81^6$, $q_{\mathrm{adm}} < 98/100$ by Lean~\texttt{thm13}, so $(1 - q_{\mathrm{adm}})^{-2} < 2500$), summing the four explicit $\sqrt{m n'}$ comparison coefficients from Section~\ref{sec:geom} in exact rational arithmetic (Certificate~\texttt{cert09}) gives
+\begin{align*}
+  C_{\mathrm{comp}}
+  &= \underbrace{32\sqrt{2}\cdot 32^2 \cdot 9 \cdot 81^6 \cdot 2500}_{<\,2.9465 \times 10^{20}\text{ (succ.\ adm.)}}
+   + \underbrace{\frac{20 \cdot 81^2}{(1 - q_2)^2}}_{<\,2.67 \times 10^5} \\
+  &\quad + \underbrace{\frac{14 \cdot 81^3}{1 - q_3} + \frac{57 \cdot 81^2}{1 - q_2}}_{<\,1.27 \times 10^7}
+   + \underbrace{\frac{\sqrt{2}\cdot 81}{1 - q_1}}_{<\,150}
+  \;<\; 2.947 \times 10^{20},
+\end{align*}
+where $q_j := \rho^j / \sqrt{32}$ ($j = 1, 2, 3$).
+Setting $k_{\Bor}^{\mathrm{joint}} = 137$ certifies $2 C_{\mathrm{comp}}^2 < 2^{137}$ (so $C_{\mathrm{comp}}\sqrt{2}\,2^{-137/2} < 1$) as well as $k_{\Bor}^{\mathrm{joint}} \ge 124$.
+On the contracted graph $G'$ with $n' \le 2m / 2^{137}$, outer Koml\'os verification~\cite{Komlos1985} of $U(F)$ requires at most $5 n' + n'\log_2(1 + m/n') + m \le (1 + 2(5 + 137)/2^{137})\,m < 2m$ comparisons (Lean~\texttt{thm20}).
+Adding all per-level comparisons ($2 \cdot 137 = 274$ Bor\r{u}vka, $56$ BFPRT batch selection, $2$ failed admissibility via $169/90 < 2$, $2$ outer Koml\'os verification, $1$ $\sqrt{mn'}$ tail) gives $B = 335$.
+By constructive strong induction (Lean~\texttt{thm18}), any function $T : \NN \to \NN$ with $T(0) = 0$ and $T(m) \le \sum_{i} T(m_i) + B m$ whenever $2 \sum_i m_i \le m$ satisfies $T(m) \le 2 B m = 670\,m$.
+Part~\textup{(c)} is directly certified by exact integer executions in Certificates~\texttt{cert10}--\texttt{cert12}.
+\end{proof}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.2pt}
+  \caption{Zero-$O(\cdot)$ comparison of polynomial KPS schedules~\cite{KPS2026} vs.\ geometric-horizon schedules at $\theta = 1/2$ (Certificates~\texttt{cert08} and~\texttt{cert15}). KPS values are exact rational lower bounds ($60$-term partial sum); geometric values are exact rational upper bounds.}
+  \label{tab:schedules}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Schedule family & $\varepsilon$ & $\kappa$ & $\rho$ & $\gamma$ & $C_\varepsilon$ (exact bound) & $k_{\Bor}$ & $k_{\Bor}/(1-\theta)$ \\
+    \midrule
+    KPS $t_d = \gamma d^3$ (baseline) & $1/8$ & $4$ & --- & $128$ & $> 7.882 \times 10^{33}$ & $\ge 230$ & $\ge 460$ \\
+    KPS $t_d = \gamma d^3$ (tight $\gamma$) & $1/8$ & $4$ & --- & $77$ & $> 2.247 \times 10^{32}$ & $\ge 219$ & $\ge 438$ \\
+    \midrule
+    Geometric (KPS $\kappa, \varepsilon$) & $1/8$ & $4$ & $27/25$ & $864$ & $< 5.742 \times 10^{22}$ & $156$ & $312$ \\
+    Geometric (opt $\kappa, \rho$) & $1/8$ & $32$ & $13/10$ & $278$ & $< 9.488 \times 10^{20}$ & $144$ & $288$ \\
+    Geometric (mid $\varepsilon$) & $3/8$ & $32$ & $13/10$ & $93$ & $< 4.676 \times 10^{17}$ & $125$ & $250$ \\
+    \textbf{Geometric (optimal)} & $\mathbf{7/16}$ & $\mathbf{32}$ & $\mathbf{13/10}$ & $\mathbf{80}$ & $\mathbf{< 1.650 \times 10^{17}}$ & $\mathbf{124}$ & $\mathbf{248}$ \\
+    Geometric ($\kappa = 64$) & $7/16$ & $64$ & $27/20$ & $71$ & $< 2.666 \times 10^{17}$ & $125$ & $250$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_boruvka_compression_and_graph_certificates.png}
+  \caption{\textbf{Bor\r{u}vka phase compression and end-to-end graph certificates (Theorem~\ref{thm:master}).}
+  \textup{(a)} Certified Bor\r{u}vka phases $k_{\Bor}$ and $\log_{10} C_\varepsilon$ across polynomial KPS baselines vs.\ geometric-horizon schedules, showing the $106$-phase reduction and $> 4.779 \times 10^{16}\times$ constant compression (Certificate~\texttt{cert08}).
+  \textup{(b)} Single-pass cycle-support edge elimination ($77\%$--$90\%$ discarded) with exact MSF invariance verified on $K_{12}$, $K_{16}$, $K_{20}$, and $K_{8,8}$ (Certificate~\texttt{cert12}).}
+  \label{fig:master}
+\end{figure}
+
+\begin{remark}[Scope of the $670\,m$ Comparison Bound]
+The explicit constant $T^*(m, n) \le 670\,m$ in~\eqref{eq:explicit-670} bounds \emph{edge-weight comparisons} (the decision-tree depth $T^*(m, n)$) with zero hidden asymptotic factors, using Blum--Floyd--Pratt--Rivest--Tarjan \texttt{PICK}~\cite{BFPRT1973} ($\le 5.4305 N + N < 7N$ comparisons per median-partition step) and Koml\'os's path-maximum theorem~\cite{Komlos1985} ($\le 5n' + n'\log_2(1 + |Q|/n')$ comparisons for $|Q|$ queries on an $n'$-vertex forest).
+Translating $T^*(m, n)$ to uniform pointer-machine running time via Pettie and Ramachandran~\cite{PR2002} multiplies by their table-lookup overhead, which remains $O(1)$ independently of $(m, n)$.
+\end{remark}
+
+\section{Formal Verification Architecture and Scope}
+\label{sec:verification}
+
+Our verification artifact strictly separates machine-checked constructive proofs from prose derivations and exact rational certificates:
+
+\begin{itemize}
+  \item \textbf{Layer 1 --- Constructive Lean~4.36.0 Kernel} (\nolinkurl{lean/DeterministicLinearMst.lean}):
+  Twenty theorems compiled with \nolinkurl{lean -DwarningAsError=true}, zero external imports, zero \texttt{sorry}, zero \texttt{grind}, zero \texttt{Classical.choice}, and zero custom axioms (audited via \texttt{\#print axioms}).
+  Layer~1 formalizes the exact $2t - 1$ bad-round ceiling and attainment (\texttt{thm01}--\texttt{thm02}), the sharpened greedy portal bound $(a+u)r^3 \le (2r^2 - 2r + 1)n$ (\texttt{thm03}), exact vertex contraction and Bor\r{u}vka halving (\texttt{thm04}--\texttt{thm05}), the exact pairwise Fredman identity, pure-$\NN$ AM--GM upper bound $3(|\mathcal{X}|) \le n^2 + n + 2$, exact attainment across all $n \ge 3$, $2/3$ asymptotic gap, and finite table (\texttt{thm06}--\texttt{thm10}), the critical stability implication $\rho^{13} < \kappa \implies \rho^7 < \kappa$ (\texttt{thm11}), exact stability, geometric sum, polylogarithmic blowup, error budget, and Bor\r{u}vka compression inequalities (\texttt{thm12}--\texttt{thm16}), constructive strong-induction proofs of the binary and arbitrary-list master halving recurrences (\texttt{thm17}--\texttt{thm18}), non-isolated vertex bound (\texttt{thm19}), and exact error-coefficient bounds (\texttt{thm20}).
+  The underlying correctness of Algorithm~1 of~\cite{KPS2026} (admissibility backward induction, Claim~3.12 sampling existence, Koml\'os verification, and Pettie--Ramachandran reduction) is cited from~\cite{KPS2026,Komlos1985,PR2002} and validated end-to-end on finite instances in Layer~2.
+
+  \item \textbf{Layer 2 --- Zero-Float Python Verifier} (\nolinkurl{verification/verify_deterministic_linear_mst.py}):
+  An AST-audited pure standard-library verifier using strictly \texttt{int} and \texttt{Fraction} (zero floats, zero numeric \texttt{/}, zero \texttt{**}, zero \texttt{limit\_denominator}), emitting $16$ SHA-256 certificates in \nolinkurl{certificates/MANIFEST.json} and validated by $56$ adversarial \texttt{pytest} checks in \nolinkurl{tests/test_adversarial.py}.
+  Layer~2 exhaustively checks all $(t+1)^t$ monotone block profiles ($t \le 5$), exhaustively checks all $\binom{2^n - 1 + 1}{2}$ subset pairs ($n \le 5$) and small-$m$ Fredman maxima, computes exact $60$- and $100$-term rational partial sums for the KPS polylogarithmic blowup (including $d^{20.5}/2^{d-1}$), certifies exact rational $C_\varepsilon$, $k_{\Bor}$, $C_{\mathrm{comp}}$, and $K_{\mathrm{MST}} = 670$, and runs exact Bor\r{u}vka, portal-spoke, and cycle-support filtering checks on canonical complete and bipartite graphs.
+\end{itemize}
+
+\begin{thebibliography}{10}
+
+\bibitem{BFPRT1973}
+M.~Blum, R.~W.~Floyd, V.~Pratt, R.~L.~Rivest, and R.~E.~Tarjan,
+\emph{Time bounds for selection},
+J.\ Comput.\ System Sci.\ \textbf{7} (1973), no.~4, 448--461.
+
+\bibitem{Boruvka1926}
+O.~Bor\r{u}vka,
+\emph{O jist\'em probl\'emu minim\'aln\'im},
+Pr\'ace Moravsk\'e p\v{r}\'irodov\v{e}deck\'e spole\v{c}nosti \textbf{3} (1926), no.~3, 37--58.
+
+\bibitem{Chazelle2000}
+B.~Chazelle,
+\emph{A minimum spanning tree algorithm with inverse-Ackermann type complexity},
+J.\ ACM \textbf{47} (2000), no.~6, 1028--1047.
+
+\bibitem{FT1987}
+M.~L.~Fredman and R.~E.~Tarjan,
+\emph{Fibonacci heaps and their uses in improved network optimization algorithms},
+J.\ ACM \textbf{34} (1987), no.~3, 596--615.
+
+\bibitem{GYY80}
+R.~L.~Graham, A.~C.~Yao, and F.~F.~Yao,
+\emph{Information bounds are weak in the shortest distance problem},
+J.\ ACM \textbf{27} (1980), no.~3, 428--444.
+
+\bibitem{KKT1995}
+D.~R.~Karger, P.~N.~Klein, and R.~E.~Tarjan,
+\emph{A randomized linear-time algorithm to find minimum spanning trees},
+J.\ ACM \textbf{42} (1995), no.~2, 321--328.
+
+\bibitem{KPS2026}
+S.~Khanna, A.~Putterman, and J.~Song,
+\emph{A deterministic linear time algorithm for minimum spanning tree},
+Electronic Colloquium on Computational Complexity (ECCC), Report No.~339, November 23, 2026.
+
+\bibitem{Komlos1985}
+J.~Koml\'os,
+\emph{Linear verification for spanning trees},
+Combinatorica \textbf{5} (1985), no.~1, 57--65.
+
+\bibitem{PR2002}
+S.~Pettie and V.~Ramachandran,
+\emph{An optimal minimum spanning tree algorithm},
+J.\ ACM \textbf{49} (2002), no.~1, 16--34.
+
+\bibitem{Yao1975}
+A.~C.-C.~Yao,
+\emph{An $O(|E|\log\log|V|)$ algorithm for finding minimum spanning trees},
+Inform.\ Process.\ Lett.\ \textbf{4} (1975), no.~1, 21--23.
+
+\end{thebibliography}
+
+\end{document}

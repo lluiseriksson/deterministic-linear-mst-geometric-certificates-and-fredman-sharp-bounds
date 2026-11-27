@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "groups": 8,
+      "k": 4,
+      "m": 32,
+      "sim_scan_work": 108,
+      "sim_succ_tests": 22,
+      "ub_2k_log2m": 48
+    },
+    {
+      "groups": 16,
+      "k": 4,
+      "m": 64,
+      "sim_scan_work": 220,
+      "sim_succ_tests": 26,
+      "ub_2k_log2m": 56
+    },
+    {
+      "groups": 32,
+      "k": 9,
+      "m": 128,
+      "sim_scan_work": 487,
+      "sim_succ_tests": 62,
+      "ub_2k_log2m": 144
+    },
+    {
+      "groups": 32,
+      "k": 16,
+      "m": 256,
+      "sim_scan_work": 976,
+      "sim_succ_tests": 110,
+      "ub_2k_log2m": 288
+    }
+  ]
+}

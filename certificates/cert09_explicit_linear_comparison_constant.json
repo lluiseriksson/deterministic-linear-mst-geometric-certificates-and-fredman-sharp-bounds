@@ -1,0 +1,16 @@
+{
+  "B_per_level_comparisons_per_m": 335,
+  "C_comp_fail_hist_ceil": 266879,
+  "C_comp_pref_est_ceil": 12699173,
+  "C_comp_spokes_ceil": 149,
+  "C_comp_succ_adm_ceil": 294644952849247027200,
+  "C_comp_total_ub_ceil": 294644952849259993400,
+  "K_MST_master_bound_T_star_le_K_m": 670,
+  "eps": "7/16",
+  "gamma": 80,
+  "k_Bor_for_edge_halving": 124,
+  "k_Bor_for_sqrt_comp_tail": 137,
+  "k_Bor_joint": 137,
+  "kappa": 32,
+  "rho": "13/10"
+}

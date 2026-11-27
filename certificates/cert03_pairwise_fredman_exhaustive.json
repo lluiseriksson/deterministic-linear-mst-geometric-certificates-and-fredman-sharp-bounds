@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "exact_M_n_2": 2,
+      "exact_ratio": "2/3",
+      "fredman_C_n_plus_1_2": 3,
+      "n": 2,
+      "pairs_exhaustively_checked": 6
+    },
+    {
+      "exact_M_n_2": 4,
+      "exact_ratio": "2/3",
+      "fredman_C_n_plus_1_2": 6,
+      "n": 3,
+      "pairs_exhaustively_checked": 28
+    },
+    {
+      "exact_M_n_2": 7,
+      "exact_ratio": "7/10",
+      "fredman_C_n_plus_1_2": 10,
+      "n": 4,
+      "pairs_exhaustively_checked": 120
+    },
+    {
+      "exact_M_n_2": 10,
+      "exact_ratio": "2/3",
+      "fredman_C_n_plus_1_2": 15,
+      "n": 5,
+      "pairs_exhaustively_checked": 496
+    }
+  ]
+}

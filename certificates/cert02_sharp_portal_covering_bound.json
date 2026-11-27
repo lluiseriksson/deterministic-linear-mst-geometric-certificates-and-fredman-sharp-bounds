@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "exact_saving": "3/8",
+      "k": 4,
+      "kps_coeff": "1",
+      "r": 2,
+      "sharp_coeff": "5/8"
+    },
+    {
+      "exact_saving": "5/27",
+      "k": 9,
+      "kps_coeff": "2/3",
+      "r": 3,
+      "sharp_coeff": "13/27"
+    },
+    {
+      "exact_saving": "7/64",
+      "k": 16,
+      "kps_coeff": "1/2",
+      "r": 4,
+      "sharp_coeff": "25/64"
+    },
+    {
+      "exact_saving": "9/125",
+      "k": 25,
+      "kps_coeff": "2/5",
+      "r": 5,
+      "sharp_coeff": "41/125"
+    },
+    {
+      "exact_saving": "15/512",
+      "k": 64,
+      "kps_coeff": "1/4",
+      "r": 8,
+      "sharp_coeff": "113/512"
+    },
+    {
+      "exact_saving": "31/4096",
+      "k": 256,
+      "kps_coeff": "1/8",
+      "r": 16,
+      "sharp_coeff": "481/4096"
+    }
+  ]
+}

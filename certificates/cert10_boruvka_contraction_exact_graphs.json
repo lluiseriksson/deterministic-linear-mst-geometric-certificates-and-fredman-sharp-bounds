@@ -1,0 +1,40 @@
+{
+  "graphs": [
+    {
+      "boruvka_phases": 2,
+      "exact_msf_match": true,
+      "graph": "K_8_twisted",
+      "m": 28,
+      "msf_weight": 715070,
+      "n": 8,
+      "total_comparisons": 76
+    },
+    {
+      "boruvka_phases": 2,
+      "exact_msf_match": true,
+      "graph": "K_12_twisted",
+      "m": 66,
+      "msf_weight": 1125286,
+      "n": 12,
+      "total_comparisons": 199
+    },
+    {
+      "boruvka_phases": 3,
+      "exact_msf_match": true,
+      "graph": "K_16_twisted",
+      "m": 120,
+      "msf_weight": 1244898,
+      "n": 16,
+      "total_comparisons": 541
+    },
+    {
+      "boruvka_phases": 1,
+      "exact_msf_match": true,
+      "graph": "K_6_6_bipartite",
+      "m": 36,
+      "msf_weight": 3309206,
+      "n": 12,
+      "total_comparisons": 60
+    }
+  ]
+}

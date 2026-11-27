@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "attaining_profiles": 2,
+      "exact_max_bad_rounds": 1,
+      "kps_bound_2t": 2,
+      "t": 1,
+      "total_profiles_checked": 2,
+      "total_rounds": 1
+    },
+    {
+      "attaining_profiles": 6,
+      "exact_max_bad_rounds": 3,
+      "kps_bound_2t": 4,
+      "t": 2,
+      "total_profiles_checked": 9,
+      "total_rounds": 4
+    },
+    {
+      "attaining_profiles": 26,
+      "exact_max_bad_rounds": 5,
+      "kps_bound_2t": 6,
+      "t": 3,
+      "total_profiles_checked": 64,
+      "total_rounds": 9
+    },
+    {
+      "attaining_profiles": 170,
+      "exact_max_bad_rounds": 7,
+      "kps_bound_2t": 8,
+      "t": 4,
+      "total_profiles_checked": 625,
+      "total_rounds": 16
+    },
+    {
+      "attaining_profiles": 1562,
+      "exact_max_bad_rounds": 9,
+      "kps_bound_2t": 10,
+      "t": 5,
+      "total_profiles_checked": 7776,
+      "total_rounds": 25
+    }
+  ]
+}

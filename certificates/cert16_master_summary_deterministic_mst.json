@@ -1,0 +1,13 @@
+{
+  "K_MST_explicit_bound": 670,
+  "boruvka_phases_saved": 106,
+  "certified_C_eps_reduction_floor": 47794664247071777,
+  "critical_geometric_exponent": "rho < kappa^(1/13)",
+  "geom_C_eps_ub_ceil": 164931500940446247,
+  "geom_k_Bor": 124,
+  "kps_C_eps_lb_floor": 7882845711214231480313000832809780,
+  "kps_k_Bor_lb": 230,
+  "pairwise_fredman_exact": "floor((n^2 + n + 2) / 3)",
+  "sharp_bad_round_ceiling": "2t - 1",
+  "sharp_portal_bound": "(2r^2 - 2r + 1) / r^3 * n"
+}

@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "effective_k_Bor_over_1_minus_theta": "288",
+      "eps": "1/8",
+      "gamma": 278,
+      "k_Bor": 144,
+      "theta": "1/2"
+    },
+    {
+      "effective_k_Bor_over_1_minus_theta": "250",
+      "eps": "3/8",
+      "gamma": 93,
+      "k_Bor": 125,
+      "theta": "1/2"
+    },
+    {
+      "effective_k_Bor_over_1_minus_theta": "248",
+      "eps": "7/16",
+      "gamma": 80,
+      "k_Bor": 124,
+      "theta": "1/2"
+    },
+    {
+      "effective_k_Bor_over_1_minus_theta": "952/3",
+      "eps": "1/2",
+      "gamma": 70,
+      "k_Bor": 119,
+      "theta": "5/8"
+    },
+    {
+      "effective_k_Bor_over_1_minus_theta": "460",
+      "eps": "5/8",
+      "gamma": 56,
+      "k_Bor": 115,
+      "theta": "3/4"
+    }
+  ]
+}

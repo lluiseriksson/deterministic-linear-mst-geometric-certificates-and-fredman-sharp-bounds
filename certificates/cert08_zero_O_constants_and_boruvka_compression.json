@@ -1,0 +1,70 @@
+{
+  "certified_C_eps_reduction_floor": 47794664247071777,
+  "certified_boruvka_phases_saved": 106,
+  "geometric_configs": [
+    {
+      "C_eps_ub_ceil": 57411586365018813636565,
+      "C_eps_ub_sci": "57411586365018813636564",
+      "eps": "1/8",
+      "fail_coef": "27/16",
+      "gamma": 864,
+      "k_Bor": 156,
+      "kappa": 4,
+      "rho": "108/100"
+    },
+    {
+      "C_eps_ub_ceil": 948719663480310053385,
+      "C_eps_ub_sci": "948719663480310053384",
+      "eps": "1/8",
+      "fail_coef": "676/1251",
+      "gamma": 278,
+      "k_Bor": 144,
+      "kappa": 32,
+      "rho": "130/100"
+    },
+    {
+      "C_eps_ub_ceil": 467523509455873334,
+      "C_eps_ub_sci": "467523509455873333",
+      "eps": "3/8",
+      "fail_coef": "1352/837",
+      "gamma": 93,
+      "k_Bor": 125,
+      "kappa": 32,
+      "rho": "130/100"
+    },
+    {
+      "C_eps_ub_ceil": 164931500940446247,
+      "C_eps_ub_sci": "164931500940446246",
+      "eps": "7/16",
+      "fail_coef": "169/90",
+      "gamma": 80,
+      "k_Bor": 124,
+      "kappa": 32,
+      "rho": "130/100"
+    },
+    {
+      "C_eps_ub_ceil": 266583295571956676,
+      "C_eps_ub_sci": "266583295571956675",
+      "eps": "7/16",
+      "fail_coef": "5832/3479",
+      "gamma": 71,
+      "k_Bor": 125,
+      "kappa": 64,
+      "rho": "135/100"
+    }
+  ],
+  "kps_baselines": [
+    {
+      "C_eps_lb_floor": 7882845711214231480313000832809780,
+      "gamma": 128,
+      "k_Bor_lb": 230,
+      "label": "KPS_d3_gamma128"
+    },
+    {
+      "C_eps_lb_floor": 224723409313003902834144572651688,
+      "gamma": 77,
+      "k_Bor_lb": 219,
+      "label": "KPS_d3_gamma77_opt"
+    }
+  ]
+}
