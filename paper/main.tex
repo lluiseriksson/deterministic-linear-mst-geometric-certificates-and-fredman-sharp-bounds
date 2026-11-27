@@ -43,7 +43,7 @@ In this paper we analyze the exact finite-dimensional combinatorics and non-asym
 First, we sharpen three combinatorial building blocks: (i) in any $t$-block $\times$ $t$-round monotone preference schedule, the exact maximum number of bad rounds per edge is strictly $2t - 1$ (attained for every $t \ge 1$) rather than $2t$; (ii) greedy frequency covering of $n$ sets of size $r^2$ uses at most $\frac{2r^2 - 2r + 1}{r^3} n < \frac{2n}{r}$ portals; and (iii) for Fredman's maxima-vector theorem~\cite{GYY80}, we prove the exact pairwise count $|\mathcal{X}(S_1, S_2)| = |S_1||S_2| - c(c-1)$ ($c = |S_1 \cap S_2|$) and determine the exact extremal maximum $M(n, 2) = \lfloor(n^2 + n + 2)/3\rfloor$ ($n \ge 3$), strictly separating Fredman's bound $\binom{n+1}{2}$ by an asymptotic factor of $2/3$.
 Second, we expose a hidden factorial polylogarithmic blowup in polynomial schedules: because $r_d^2 t_d \propto d^{21}$, the KPS $d^3$ schedule incurs $\sum_{d \ge 1} d^{21}/4^{d-1} > 1.547 \times 10^{17}$ and $\sum_{d \ge 1} (d - 1) d^{19.5}/2^{d-1} > 5.662 \times 10^{22}$, forcing $C_{1/8}^{\mathrm{KPS}} > 7.882 \times 10^{33}$ and $k_{\Bor} \ge 230$ Bor\r{u}vka phases.
 Replacing $t_d = \gamma d^3$ by a geometric-horizon schedule $t_d = \lceil \gamma \rho^{d-1} \rceil$, $r_d = 2\kappa t_d^3$ is jointly stable across all five recursion series if and only if $1 < \rho < \kappa^{1/13}$ (sharp critical exponent), collapsing every polylogarithmic sum into closed-form rational geometric series.
-Third, at the certified optimum $(\theta, \varepsilon, \kappa, \rho, \gamma) = (1/2, 7/16, 32, 13/10, 80)$, we reduce $C_\varepsilon$ by a certified factor exceeding $4.779 \times 10^{16}\times$ (to $C_{7/16} < 1.650 \times 10^{17}$), eliminate $106$ Bor\r{u}vka preprocessing phases ($230 \to 124$), establish an explicit zero-$O(\cdot)$ master comparison bound $T^*(m, n) \le 942\,m$ (including a first-principles $T_{\mathrm{PICK}}(N) \le 23\,N$ proof valid for all $N \ge 1$ and Koml\'os's non-asymptotic verification theorem), and certify end-to-end Bor\r{u}vka, portal-spoke, and cycle-support filtering invariance on canonical graphs.
+Third, at the certified optimum $(\theta, \varepsilon, \kappa, \rho, \gamma) = (1/2, 7/16, 32, 13/10, 80)$, we reduce $C_\varepsilon$ by a certified factor exceeding $4.779 \times 10^{16}\times$ (to $C_{7/16} < 1.650 \times 10^{17}$), eliminate $106$ Bor\r{u}vka preprocessing phases ($230 \to 124$), establish an explicit zero-$O(\cdot)$ master comparison bound $T^*(m, n) \le 944\,m$ (including a first-principles $T_{\mathrm{PICK}}(N) \le 23\,N$ proof valid for all $N \ge 1$ and Koml\'os's non-asymptotic directed verification theorem), and certify end-to-end Bor\r{u}vka, portal-spoke, and cycle-support filtering invariance on canonical graphs.
 \end{abstract}
 
 \section{Introduction}
@@ -70,8 +70,8 @@ By shifting to a slow geometric schedule $t_d = \lceil \gamma \rho^{d-1} \rceil$
   \item \textbf{Polylogarithmic Blowup vs.\ Optimal Geometric-Horizon Stability (Theorem~\ref{thm:geom}).}
   We certify the $10^{17}$--$10^{22}$ factorial blowup of polynomial schedules, prove that $1 < \rho < \kappa^{1/13}$ is the exact sharp stability domain for geometric-horizon schedules, and derive closed-form rational upper bounds for all five recursion sums.
 
-  \item \textbf{Zero-$O(\cdot)$ Bor\r{u}vka Compression, $T^*(m, n) \le 942\,m$, and Graph Certificates (Theorem~\ref{thm:master}).}
-  We certify a $> 4.779 \times 10^{16}\times$ reduction in $C_\varepsilon$, a $106$-phase Bor\r{u}vka reduction ($230 \to 124$), an explicit zero-$O(\cdot)$ linear comparison bound $T^*(m, n) \le 942\,m$ (deriving a complete base-case-free $T_{\mathrm{PICK}}(N) \le 23\,N$ selection bound for all $N \ge 1$, unconditional per-round Claim~3.12 estimation, projection-record admissibility, and Koml\'os's non-asymptotic verification bound), and end-to-end exact graph certificates.
+  \item \textbf{Zero-$O(\cdot)$ Bor\r{u}vka Compression, $T^*(m, n) \le 944\,m$, and Graph Certificates (Theorem~\ref{thm:master}).}
+  We certify a $> 4.779 \times 10^{16}\times$ reduction in $C_\varepsilon$, a $106$-phase Bor\r{u}vka reduction ($230 \to 124$), an explicit zero-$O(\cdot)$ linear comparison bound $T^*(m, n) \le 944\,m$ (deriving a complete base-case-free $T_{\mathrm{PICK}}(N) \le 23\,N$ selection bound for all $N \ge 1$, unconditional per-round Claim~3.12 estimation, projection-record admissibility, and Koml\'os's non-asymptotic directed verification bound), and end-to-end exact graph certificates.
 \end{enumerate}
 
 \section{Exact Portal-Spoke Combinatorics and Pairwise Fredman Extremality}
@@ -194,14 +194,14 @@ Tracking every constant explicitly without $O(\cdot)$:
   \end{equation}
   \item \textbf{Non-MSF comparison budget (zero-$O(\cdot)$):}
   Each edge enters at most one batch across the recursion ($\sum |B| \le m$).
-  To eliminate all small-input base-case gaps in linear-time selection~\cite{BFPRT1973}, define \texttt{SELECT}$(N, k)$ as merge sort ($\le N\lceil\log_2 N\rceil \le 10 N < 23 N$ comparisons) for $1 \le N < 680$, and group-of-$5$ median-of-medians for $N \ge 680$: sorting $g = \lfloor N/5 \rfloor$ five-tuples uses $\le 6g$ comparisons, recursively selecting their median uses $\le 23g$, partitioning the $N - 1$ remaining keys uses $N - 1$, and at least $3\lceil g/2 \rceil$ elements lie on each side of the pivot, leaving a subproblem of size at most $N - 3\lceil g/2 \rceil \le \lfloor 7N/10 \rfloor + 3$ (checked directly for every residue $N \bmod 10 \in \{0,\dots,9\}$).
+  To eliminate all small-input base-case gaps in linear-time selection~\cite{BFPRT1973}, define \texttt{SELECT}$(N, k)$ as merge sort ($\le N\lceil\log_2 N\rceil \le 10 N < 23 N$ comparisons) for $1 \le N < 680$, and group-of-$5$ median-of-medians for $N \ge 680$: computing the median of each of the $g = \lfloor N/5 \rfloor$ five-tuples together with its two smaller and two larger elements requires only $6$ comparisons per five-tuple (pair $(a,b)$ and $(c,d)$, compare winners to exclude the larger winner above the median, pair the excluded winner's partner with $e$, compare the two remaining pair-winners to exclude the second element above the median, and compare the remaining two candidates to obtain the exact median; exhaustively verified over all $5! = 120$ permutations in Certificate~\texttt{cert09}), costing $\le 6g$ comparisons; recursively selecting the median of those $g$ medians uses $\le 23g$, partitioning the $N - 1$ remaining keys uses $N - 1$, and at least $3\lceil g/2 \rceil$ elements lie on each side of the pivot, leaving a subproblem of size at most $N - 3\lceil g/2 \rceil \le \lfloor 7N/10 \rfloor + 3$ (checked directly for every residue $N \bmod 10 \in \{0,\dots,9\}$).
   Hence $T_{\mathrm{PICK}}(N) \le 29\lfloor N/5 \rfloor + (N - 1) + 23(\lfloor 7N/10 \rfloor + 3) \le 23 N$ holds for \emph{every} $N \ge 1$ by strong induction (inductive step machine-checked for all $N \ge 680$ in Lean~\texttt{thm20}; base cases $N < 680$ in Certificate~\texttt{cert09}).
   In Lemma~3.3 of~\cite{KPS2026}, finding the median ($\le 23N$) and partitioning ($N - 1$) uses $< 24N$ comparisons per halving level, giving $\le 48 d_v$ on the main recursion spine plus $\le 48 d_v$ across disjoint quota-$1$ searches per vertex $v$, totaling $\sum_v 96 d_v = 192|B|$ per batch and $\le 192 m$ globally, plus $\le t_d n_d \le \sqrt{2}\,t_d\kappa^{-(d-1)/2}\sqrt{m n'}$ spoke-update comparisons summed across depth $d$ (using the root bound $n_d \le \sqrt{2 m n'}/\kappa^{d-1}$ so isolated portals in child calls need not satisfy $n_c \le 2 m_c$).
   At vertex $v$ ($d_v \ge 1$), Lemma~3.3 runs $\le 2 r_c^2 (\log_2(d_v + 1) + 1) \le 4 r_c^2 \sqrt{d_v}$ successful admissibility tests; two Cauchy--Schwarz steps give $\le 4\sqrt{2}\, r_c^2 \sqrt{t_c m_c n_c}$ tests per call, each checking $2(d - 1)$ spokes at depth $d$, totaling $\le 32\sqrt{2}\,\kappa^2 (d - 1) t_d^{13/2} \kappa^{-(d-1)/2} \sqrt{m n'}$ comparisons.
   Each failed admissibility test scans from the root to its first invalid projection level $d_c$ ($2 d_c$ spoke comparisons), costing $\sum_c 2 d_c E_c \le m \sum_{d \ge 1} \frac{8d}{t_d} + 20 \sum_{d \ge 1} \frac{d t_d^2}{\kappa^{(d-1)/2}} \sqrt{m n'}$.
   In Claim~3.12 of~\cite{KPS2026}, in every round $i \in \{1, \dots, t_c^2\}$ of call $c$, the active edge set is a subset of the call's $m_c$ edges (requiring no disjointness across rounds) and the preference ground set has size $\le 2 n_c$, so $\ln |\mathcal{A}| \le 2\sqrt{2 m_c n_c}$ unconditionally and $|S^*| = \lceil 2 t_c (\ln |\mathcal{A}| + 1)\rceil \le 6 t_c \sqrt{m_c n_c} + 2 t_c + 1$ ($4\sqrt{2} < 6$).
-  Splitting undirected path-max queries at the LCA for Koml\'os's non-asymptotic directed verification theorem~\cite[Theorem~1]{Komlos1985} (valid for all $n_c \ge 1$ and $|Q| \ge 0$, with $n_c = 1$ using $0 \le 5$ comparisons) takes $\le 5 n_c + n_c \log_2(1 + 2|S^*|/n_c) + |S^*| \le 5 n_c + 5|S^*|$ comparisons (using $\log_2(1+x) \le 2x$) plus $2|S^*|$ spoke comparisons $= 5 n_c + 7|S^*|$ per round.
-  Summing over all $t_c^2$ rounds and all nonempty calls at depth $d$ (using $5 t_d^2 n_d \le 5\sqrt{2}\,t_d^2 \sqrt{m n'}/\kappa^{d-1} \le 8 t_d^2\sqrt{m n'}/\kappa^{(d-1)/2}$ and $1 \le \sqrt{m_c n_c}$) yields $\le (56 t_d^3 + 15 t_d^2)\kappa^{-(d-1)/2}\sqrt{m n'}$ comparisons at depth $d$.
+  Splitting each undirected path-max query at its LCA into $2$ directed ancestor--descendant queries ($|Q| = 2|S^*|$) for Koml\'os's non-asymptotic directed verification theorem~\cite[Theorem~1]{Komlos1985} (valid for all $n_c \ge 1$ and $|Q| \ge 0$, with $n_c = 1$ using $0 \le 5$ comparisons) takes $\le 5 n_c + n_c \log_2(1 + 2|S^*|/n_c) \le 5 n_c + 4|S^*|$ comparisons (using $\log_2(1+x) \le 2x$), plus $|S^*|$ comparisons to combine each pair of half-path maxima and at most $3|S^*|$ spoke/edge comparisons to determine each sampled edge's preference, totaling $\le 5 n_c + 8|S^*|$ per round.
+  Summing over all $t_c^2$ rounds and all nonempty calls at depth $d$ (using $5 t_d^2 n_d \le 5\sqrt{2}\,t_d^2 \sqrt{m n'}/\kappa^{d-1} \le 8 t_d^2\sqrt{m n'}/\kappa^{(d-1)/2}$ and $1 \le \sqrt{m_c n_c}$) yields $\le (64 t_d^3 + 16 t_d^2)\kappa^{-(d-1)/2}\sqrt{m n'}$ comparisons at depth $d$.
 \end{itemize}
 
 \begin{theorem}[Polylogarithmic Factorial Blowup vs.\ Optimal Geometric-Horizon Stability]
@@ -262,7 +262,7 @@ For a target edge-contraction factor $\theta \in (0, 1)$ (so $\sum_i m_i \le \th
 Crucially, because $C_\varepsilon \propto \gamma_+^7 \propto \varepsilon^{-7}$, increasing $\varepsilon$ toward $\theta$ slashes $C_\varepsilon$ by a seventh power while tightening $(\theta - \varepsilon)$ only linearly.
 Jointly optimizing $(\theta, \varepsilon, \kappa, \rho)$ over exact rational grids (Certificate~\texttt{cert15}) reveals that $\theta = 1/2$ with $\varepsilon = 7/16$, $\kappa = 32$, $\rho = 13/10$, $\gamma = 80$ minimizes the effective Bor\r{u}vka master multiplier $k_{\Bor}/(1 - \theta) = 248$.
 
-\begin{theorem}[Zero-$O(\cdot)$ Bor\r{u}vka Compression and Explicit Linear Constant $T^*(m, n) \le 942\,m$]
+\begin{theorem}[Zero-$O(\cdot)$ Bor\r{u}vka Compression and Explicit Linear Constant $T^*(m, n) \le 944\,m$]
 \label{thm:master}
 \leavevmode
 \begin{enumerate}
@@ -279,11 +279,11 @@ Jointly optimizing $(\theta, \varepsilon, \kappa, \rho)$ over exact rational gri
   \end{equation}
 
   \item[\textup{(b)}] \emph{Explicit zero-$O(\cdot)$ linear comparison bound:}
-  Using $2m$ comparisons per Bor\r{u}vka phase, at most $192 m$ total comparisons for Lemma~3.3 batch selection via our base-case-free $T_{\mathrm{PICK}}(N) \le 23\,N$ selection bound (all $N \ge 1$, Lean~\texttt{thm20}), at most $\frac{8\rho^2}{\gamma(\rho-1)^2} m = \frac{169}{90} m < 2 m$ comparisons for failed admissibility tests (Lean~\texttt{thm15}), strictly fewer than $2 m$ comparisons for outer Koml\'os verification~\cite[Theorem~1]{Komlos1985} of $U(F)$ on the contracted graph $G'$ with $n' \le 2m/2^{k_{\Bor}^{\mathrm{joint}}}$ vertices (Lean~\texttt{thm20}), and $k_{\Bor}^{\mathrm{joint}} = 137$ Bor\r{u}vka phases to simultaneously enforce $C_{7/16}\sqrt{m n'} \le m/16$ and crush the exact sum $C_{\mathrm{comp}}\sqrt{m n'}$ of all four $\sqrt{m n'}$ non-MSF comparison tails below $1 \cdot m$, the multi-branch master recurrence $T(m) \le \sum_i T(m_i) + B m$ ($\sum_i m_i \le m/2$, $B = 2 k_{\Bor}^{\mathrm{joint}} + 197 = 471$) yields (Lean~\texttt{thm17}--\texttt{thm18}, Certificate~\texttt{cert09}):
+  Using $2m$ comparisons per Bor\r{u}vka phase, at most $192 m$ total comparisons for Lemma~3.3 batch selection via our base-case-free $T_{\mathrm{PICK}}(N) \le 23\,N$ selection bound (all $N \ge 1$, Lean~\texttt{thm20}), at most $\frac{8\rho^2}{\gamma(\rho-1)^2} m = \frac{169}{90} m < 2 m$ comparisons for failed admissibility tests (Lean~\texttt{thm15}), strictly fewer than $3 m$ comparisons for outer directed Koml\'os verification~\cite[Theorem~1]{Komlos1985} of $U(F)$ on the contracted graph $G'$ with $n' \le 2m/2^{k_{\Bor}^{\mathrm{joint}}}$ vertices (splitting $\le m$ undirected edges at their LCA into $\le 2m$ directed queries plus $2m$ half-path comparisons; Lean~\texttt{thm20}), and $k_{\Bor}^{\mathrm{joint}} = 137$ Bor\r{u}vka phases to simultaneously enforce $C_{7/16}\sqrt{m n'} \le m/16$ and crush the exact sum $C_{\mathrm{comp}}\sqrt{m n'}$ of all four $\sqrt{m n'}$ non-MSF comparison tails below $1 \cdot m$, the multi-branch master recurrence $T(m) \le \sum_i T(m_i) + B m$ ($\sum_i m_i \le m/2$, $B = 2 k_{\Bor}^{\mathrm{joint}} + 198 = 472$) yields (Lean~\texttt{thm17}--\texttt{thm18}, Certificate~\texttt{cert09}):
   \begin{equation}
-    T^*(m, n) \;\le\; 2 B m \;=\; 942\,m
+    T^*(m, n) \;\le\; 2 B m \;=\; 944\,m
     \qquad (\text{all } m\text{-edge multigraphs without isolated vertices}).
-    \label{eq:explicit-942}
+    \label{eq:explicit-944}
   \end{equation}
 
   \item[\textup{(c)}] \emph{End-to-end zero-float graph certificates:}
@@ -292,22 +292,27 @@ Jointly optimizing $(\theta, \varepsilon, \kappa, \rho)$ over exact rational gri
 \end{theorem}
 
 \begin{proof}
-Part~\textup{(a)} follows by substituting $(\varepsilon, \kappa, \rho, \gamma) = (7/16, 32, 13/10, 80)$ into~\eqref{eq:exact-budget} and~\eqref{eq:geom-closed} via exact rational arithmetic: $\frac{8 \cdot 13}{80 \cdot 3} = \frac{13}{30} < \frac{7}{16}$ (Lean~\texttt{thm15}), $q_{\mathrm{msf}} = 13^7 / (32 \cdot 10^7) < 1/5$ so $(1 - q_{\mathrm{msf}})^{-1} < 5/4$ (Lean~\texttt{thm13}), yielding $C_{7/16}^{\mathrm{geom}} < 1.650 \times 10^{17}$ and $2(16 C_{7/16}^{\mathrm{geom}})^2 < 2^{124}$, whereas the $60$-term rational lower bound on $C_{1/8}^{\mathrm{KPS}}$ exceeds $7.882 \times 10^{33}$ and violates $2(8 C_{1/8}^{\mathrm{KPS}}/3)^2 \le 2^{229}$ (Lean~\texttt{thm16}, Certificate~\texttt{cert08}).
+Part~\textup{(a)} follows by substituting $(\varepsilon, \kappa, \rho, \gamma) = (7/16, 32, 13/10, 80)$ into~\eqref{eq:exact-budget} and~\eqref{eq:geom-closed} via exact rational arithmetic: $\frac{8 \cdot 13}{80 \cdot 3} = \frac{13}{30} < \frac{7}{16}$ (Lean~\texttt{thm15}) and $q_{\mathrm{msf}} = 13^7 / (32 \cdot 10^7) = 62{,}748{,}517 / 320{,}000{,}000$, so exact rational evaluation of $(1 - q_{\mathrm{msf}})^{-1} = 320{,}000{,}000 / 257{,}251{,}483$ in Certificate~\texttt{cert08} yields $C_{7/16}^{\mathrm{geom}} < 1.650 \times 10^{17}$ (while even the coarse bound $(1 - q_{\mathrm{msf}})^{-1} < 5/4$ in Lean~\texttt{thm13} and~\texttt{thm16} already certifies $C_{7/16}^{\mathrm{geom}} < 1.7 \times 10^{17}$ and $2(16 C_{7/16}^{\mathrm{geom}})^2 < 2^{124}$); conversely, the $60$-term rational lower bound on $C_{1/8}^{\mathrm{KPS}}$ exceeds $7.882 \times 10^{33}$ and violates $2(8 C_{1/8}^{\mathrm{KPS}}/3)^2 \le 2^{229}$ (Lean~\texttt{thm16}, Certificate~\texttt{cert08}).
 
 For~\textup{(b)}, at $(\kappa, \rho, \gamma) = (32, 13/10, 80)$ ($\gamma_+ = 81$, $\gamma_+^{13/2} = 9 \cdot 81^6$, $q_{\mathrm{adm}} < 98/100$ by Lean~\texttt{thm13}, so $(1 - q_{\mathrm{adm}})^{-2} < 2500$), summing the four explicit $\sqrt{m n'}$ comparison coefficients from Section~\ref{sec:geom} in exact rational arithmetic (Certificate~\texttt{cert09}) gives
 \begin{align*}
   C_{\mathrm{comp}}
   &= \underbrace{32\sqrt{2}\cdot 32^2 \cdot 9 \cdot 81^6 \cdot 2500}_{<\,2.9465 \times 10^{20}\text{ (succ.\ adm.)}}
    + \underbrace{\frac{20 \cdot 81^2}{(1 - q_2)^2}}_{<\,2.67 \times 10^5} \\
-  &\quad + \underbrace{\frac{56 \cdot 81^3}{1 - q_3} + \frac{15 \cdot 81^2}{1 - q_2}}_{<\,4.89 \times 10^7}
+  &\quad + \underbrace{\frac{64 \cdot 81^3}{1 - q_3} + \frac{16 \cdot 81^2}{1 - q_2}}_{<\,5.58 \times 10^7}
    + \underbrace{\frac{\sqrt{2}\cdot 81}{1 - q_1}}_{<\,150}
   \;<\; 2.947 \times 10^{20},
 \end{align*}
 where $q_j := \rho^j / \sqrt{32}$ ($j = 1, 2, 3$).
 Setting $k_{\Bor}^{\mathrm{joint}} = 137$ certifies $2 C_{\mathrm{comp}}^2 < 2^{137}$ (so $C_{\mathrm{comp}}\sqrt{2}\,2^{-137/2} < 1$) as well as $k_{\Bor}^{\mathrm{joint}} \ge 124$.
-On the contracted graph $G'$ with $n' \le 2m / 2^{137}$, outer Koml\'os verification~\cite[Theorem~1]{Komlos1985} of $U(F)$ requires at most $5 n' + n'\log_2(1 + m/n') + m \le \bigl(1 + 2(5 + 137)/2^{137}\bigr)m < 2m$ comparisons (Lean~\texttt{thm20}).
-Adding all per-level comparisons ($2 \cdot 137 = 274$ Bor\r{u}vka, $192$ first-principles BFPRT batch selection, $2$ failed admissibility via $169/90 < 2$, $2$ outer Koml\'os verification, $1$ $\sqrt{mn'}$ tail) gives $B = 471$.
-By constructive strong induction (Lean~\texttt{thm18}), any function $T : \NN \to \NN$ with $T(0) = 0$ and $T(m) \le \sum_{i} T(m_i) + B m$ whenever $2 \sum_i m_i \le m$ satisfies $T(m) \le 2 B m = 942\,m$.
+On the contracted graph $G'$ with $n' \le 2m / 2^{137}$, splitting $\le m$ undirected edges at their LCA into $|Q| \le 2m$ directed queries for Koml\'os's directed verification theorem~\cite[Theorem~1]{Komlos1985} and testing each edge weight against both half-path maxima takes at most
+\[
+  5 n' + n'\log_2\!\left(1 + \frac{2m}{n'}\right) + 2m
+  \;\le\; \left(2 + \frac{2(5 + 138)}{2^{137}}\right)m \;<\; 3m
+\]
+comparisons (Lean~\texttt{thm20}, since $1 + 2m/n' \le 2^{138}$ at $n' = 2m/2^{137}$ and $x\log_2(1 + 2/x)$ is increasing on $(0, 2/2^{137}]$).
+Adding all per-level comparisons ($2 \cdot 137 = 274$ Bor\r{u}vka, $192$ first-principles BFPRT batch selection, $2$ failed admissibility via $169/90 < 2$, $3$ outer directed Koml\'os verification, $1$ $\sqrt{mn'}$ tail) gives $B = 472$.
+By constructive strong induction (Lean~\texttt{thm18}), any function $T : \NN \to \NN$ with $T(0) = 0$ and $T(m) \le \sum_{i} T(m_i) + B m$ whenever $2 \sum_i m_i \le m$ satisfies $T(m) \le 2 B m = 944\,m$.
 Part~\textup{(c)} is directly certified by exact integer executions in Certificates~\texttt{cert10}--\texttt{cert12}.
 \end{proof}
 
@@ -342,8 +347,8 @@ Part~\textup{(c)} is directly certified by exact integer executions in Certifica
   \label{fig:master}
 \end{figure}
 
-\begin{remark}[Scope of the $942\,m$ Comparison Bound]
-The explicit constant $T^*(m, n) \le 942\,m$ in~\eqref{eq:explicit-942} bounds \emph{edge-weight comparisons} (the decision-tree depth $T^*(m, n)$) with zero hidden asymptotic factors for all $m, n \ge 1$: our linear-time selection bound $T_{\mathrm{PICK}}(N) \le 23\,N$ is proved from first principles for every $N \ge 1$ (Section~\ref{sec:geom} and Lean~\texttt{thm20}), while path-maximum verification imports Koml\'os's explicit non-asymptotic Theorem~1~\cite{Komlos1985} ($\le 5n' + n'\log_2(1 + |Q|/n')$ comparisons for all $n' \ge 1$ and $|Q| \ge 0$, with $n' = 1$ trivial).
+\begin{remark}[Scope of the $944\,m$ Comparison Bound]
+The explicit constant $T^*(m, n) \le 944\,m$ in~\eqref{eq:explicit-944} bounds \emph{edge-weight comparisons} (the decision-tree depth $T^*(m, n)$) with zero hidden asymptotic factors for all $m, n \ge 1$: our linear-time selection bound $T_{\mathrm{PICK}}(N) \le 23\,N$ is proved from first principles for every $N \ge 1$ (Section~\ref{sec:geom} and Lean~\texttt{thm20}), while path-maximum verification consistently imports Koml\'os's explicit non-asymptotic Theorem~1~\cite{Komlos1985} ($\le 5n' + n'\log_2(1 + |Q|/n')$ comparisons for $|Q|$ \emph{directed} ancestor--descendant path-maximum queries on an $n'$-vertex rooted forest, valid for all $n' \ge 1$ and $|Q| \ge 0$, with $n' = 1$ trivial; undirected queries are split at their LCA into two directed queries).
 Translating $T^*(m, n)$ to uniform pointer-machine running time via Pettie and Ramachandran~\cite{PR2002} multiplies by their table-lookup overhead, which remains $O(1)$ independently of $(m, n)$.
 \end{remark}
 
@@ -360,7 +365,7 @@ Our verification artifact strictly separates machine-checked constructive proofs
 
   \item \textbf{Layer 2 --- Zero-Float Python Verifier} (\nolinkurl{verification/verify_deterministic_linear_mst.py}):
   An AST-audited pure standard-library verifier using strictly \texttt{int} and \texttt{Fraction} (zero floats, zero numeric \texttt{/}, zero \texttt{**}, zero \texttt{limit\_denominator}), emitting $16$ SHA-256 certificates (\texttt{cert01}--\texttt{cert15} plus the cross-checked master summary \texttt{cert16}) in \nolinkurl{certificates/MANIFEST.json} and validated by $56$ adversarial \texttt{pytest} checks in \nolinkurl{tests/test_adversarial.py}.
-  Layer~2 exhaustively checks all $(t+1)^t$ monotone block profiles ($t \le 5$), exhaustively checks all $\binom{2^n - 1 + 1}{2}$ subset pairs ($n \le 5$) and small-$m$ Fredman maxima, computes exact $60$- and $100$-term rational partial sums for the KPS polylogarithmic blowup (including the exact admissibility series $(d - 1)d^{19.5}/2^{d-1}$), certifies exact rational $C_\varepsilon$, $k_{\Bor}$, $C_{\mathrm{comp}}$, BFPRT base cases $N < 680$, and $K_{\mathrm{MST}} = 942$, and runs exact Bor\r{u}vka, portal-spoke, and cycle-support filtering checks on canonical complete and bipartite graphs.
+  Layer~2 exhaustively checks all $(t+1)^t$ monotone block profiles ($t \le 5$), exhaustively checks all $\binom{2^n - 1 + 1}{2}$ subset pairs ($n \le 5$) and small-$m$ Fredman maxima, computes exact $60$- and $100$-term rational partial sums for the KPS polylogarithmic blowup (including the exact admissibility series $(d - 1)d^{19.5}/2^{d-1}$), certifies exact rational $C_\varepsilon$, $k_{\Bor}$, $C_{\mathrm{comp}}$, the $6$-comparison median-of-$5$ circuit over all $5! = 120$ permutations, BFPRT base cases $N < 680$, and $K_{\mathrm{MST}} = 944$, and runs exact Bor\r{u}vka, portal-spoke, and cycle-support filtering checks on canonical complete and bipartite graphs.
 \end{itemize}
 
 \begin{thebibliography}{10}

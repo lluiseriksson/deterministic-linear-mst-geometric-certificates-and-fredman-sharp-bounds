@@ -594,14 +594,14 @@ theorem thm19_nonisolated_vertex_sqrt_bound (n m : Nat) (h : n ≤ 2 * m) :
     _ = 2 * m * n := rfl
 
 /-- thm20: Exact rational error-coefficient bounds (2 + 3*sqrt(2))/ln(2) < 10, 1 + 2/ln(2) < 4,
-    outer Komlos verification overhead 2*(5 + 137) < 2^137 on contracted graph G', AND
+    outer directed Komlos verification overhead 2*(5 + 138) < 2^137 on contracted graph G', AND
     exact non-asymptotic BFPRT group-of-5 inductive step 29*(N/5) + (N - 1) + 23*(7*N/10 + 3) <= 23*N
     for all N >= 680 (with merge-sort base case 10*N < 23*N for N < 680). -/
 theorem thm20_exact_error_constants_certified :
     2 * 1000 * 1000 < 1415 * 1415 ∧
     (2 * 1000 + 3 * 1415) < 10 * 693 ∧
     (693 + 2 * 1000) < 4 * 693 ∧
-    2 * (5 + 137) < 2 ^ 137 ∧
+    2 * (5 + 138) < 2 ^ 137 ∧
     (∀ N : Nat, 680 ≤ N → 29 * (N / 5) + (N - 1) + 23 * (7 * N / 10 + 3) ≤ 23 * N) := by
   refine ⟨by decide, by decide, by decide, by decide, ?_⟩
   intro N hN

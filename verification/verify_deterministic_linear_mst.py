@@ -593,19 +593,36 @@ def generate_all_certificates() -> Dict[str, str]:
     #      <= 192 * m comparisons (zero asymptotic base-case gap!).
     #   3) Failed admissibility tests (at most 2*d_c spoke comparisons at first invalid level d_c):
     #      linear term <= 8 * rho^2 / (gamma * (rho - 1)^2) * m = 169/90 * m < 2 * m comparisons.
-    #   4) Outer Komlos verification U(F) on contracted G' (n' <= 2m / 2^{k_Bor_joint}) via Komlos (1985, Thm 1):
-    #      <= 5*n' + n'*log2(1 + m/n') + m <= (2*(5 + k_Bor_joint)/2^{k_Bor_joint} + 1) * m < 2 * m comparisons.
+    #   4) Outer directed Komlos verification U(F) on contracted G' (n' <= 2m / 2^{k_Bor_joint}) via Komlos (1985, Thm 1):
+    #      splitting m undirected edges at their LCA yields |Q| = 2m directed queries + 2m comparisons against half-path maxima:
+    #      <= 5*n' + n'*log2(1 + 2m/n') + 2m <= (2*(5 + k_Bor_joint + 1)/2^{k_Bor_joint} + 2) * m < 3 * m comparisons.
     #   5) ALL four sqrt(m*n') comparison tails explicitly summed in exact rational arithmetic:
     #      (a) Successful admissibility: 32*sqrt(2)*kappa^2 * ghi^(13/2) / (1 - q_adm)^2
     #          with q_adm < 98/100 => 1/(1 - q_adm)^2 < 2500 and ghi^(13/2) = 9 * 81^6.
     #      (b) Failed admissibility history: 20 * ghi^2 / (1 - q_err)^2.
-    #      (c) Claim 3.12 preference estimation + inner Komlos queries, unconditionally bounding every round's
+    #      (c) Claim 3.12 preference estimation + inner directed Komlos queries, unconditionally bounding every round's
     #          active edge count by m_c (zero disjointness assumption!): |S*| <= 6*t_c*sqrt(m_c*n_c) + 2*t_c + 1,
-    #          5*n_c + 7*|S*| via directed LCA split; summed over t_c^2 rounds and depth d using
-    #          n_d <= sqrt(2*m*n')/kappa^{d-1} and 1 <= sqrt(m_c*n_c):
-    #          56 * ghi^3 / (1 - q_3) + 15 * ghi^2 / (1 - q_err).
+    #          5*n_c + 8*|S*| (4*|S*| directed Komlos + 1*|S*| LCA combine + 3*|S*| spoke/edge comparisons);
+    #          summed over t_c^2 rounds and depth d using n_d <= sqrt(2*m*n')/kappa^{d-1} and 1 <= sqrt(m_c*n_c):
+    #          64 * ghi^3 / (1 - q_3) + 16 * ghi^2 / (1 - q_err).
     #      (d) Batch spoke updates (sum at depth d: t_d * n_d <= sqrt(2) * t_d * sqrt(m*n') / kappa^{d-1}):
     #          sqrt(2) * ghi / (1 - q_1).
+    # Exhaustively verify 6-comparison median-of-5 circuit on all 5! = 120 permutations (identifying 2 smaller + 2 larger)!
+    for perm in permutations(range(5)):
+        a, b, c, d5, e5 = perm
+        if a > b:
+            a, b = b, a
+        if c > d5:
+            c, d5 = d5, c
+        if b > d5:
+            a, b, c, d5 = c, d5, a, b
+        x5, y5 = (c, e5) if c < e5 else (e5, c)
+        if b > y5:
+            b, a, y5, x5 = y5, x5, b, a
+        med5 = b if b > x5 else x5
+        lo2 = [a, x5 if b > x5 else b]
+        hi2 = [d5, y5]
+        assert med5 == 2 and all(v < med5 for v in lo2) and all(v > med5 for v in hi2)
     # Verify BFPRT base case (N < 680: merge sort <= N * ceil(log2 N) <= 10*N < 23*N) and partition bound!
     for n_chk in range(1, 680):
         assert (n_chk - 1).bit_length() <= 10 < 23
@@ -629,7 +646,7 @@ def generate_all_certificates() -> Dict[str, str]:
 
     c_succ_adm = Fraction(32 * 1024 * 9 * ipow(ghi, 6) * 2500, 1) * sqrt2_ub
     c_fail_hist = Fraction(20 * ghi * ghi, 1) * s2 * s2
-    c_pref_est = Fraction(56 * ipow(ghi, 3), 1) * s3 + Fraction(15 * ghi * ghi, 1) * s2
+    c_pref_est = Fraction(64 * ipow(ghi, 3), 1) * s3 + Fraction(16 * ghi * ghi, 1) * s2
     c_spokes = sqrt2_ub * Fraction(ghi, 1) * s1
     c_comp_ub = c_succ_adm + c_fail_hist + c_pref_est + c_spokes
     c_comp_ub_ceil = (c_comp_ub.numerator + c_comp_ub.denominator - 1) // c_comp_ub.denominator
@@ -638,13 +655,13 @@ def generate_all_certificates() -> Dict[str, str]:
     while Fraction(2, 1) * c_comp_ub * c_comp_ub > ipow(2, k_bor_comp):
         k_bor_comp += 1
     k_bor_joint = max(opt_g["k_Bor"], k_bor_comp)
-    # Certify outer Komlos overhead 2*(5 + k_bor_joint) < 2^{k_bor_joint} (strictly < 1*m, so total < 2*m)
-    assert 2 * (5 + k_bor_joint) < ipow(2, k_bor_joint)
+    # Certify outer directed Komlos overhead 2*(5 + k_bor_joint + 1) < 2^{k_bor_joint} (strictly < 1*m, so + 2m < 3*m)
+    assert 2 * (5 + k_bor_joint + 1) < ipow(2, k_bor_joint)
     # Certify failed admissibility linear term 169/90 < 2
     assert Fraction(opt_g["fail_coef"]) == Fraction(169, 90)
     assert Fraction(opt_g["fail_coef"]) < Fraction(2, 1)
-    # Per-level linear work B = 2 * k_bor_joint + 192 (first-principles BFPRT Lemma 3.3) + 2 (failed adm) + 2 (outer Komlos) + 1 (sqrt tail)
-    B_per_level = 2 * k_bor_joint + 197
+    # Per-level linear work B = 2 * k_bor_joint + 192 (first-principles BFPRT Lemma 3.3) + 2 (failed adm) + 3 (outer directed Komlos) + 1 (sqrt tail)
+    B_per_level = 2 * k_bor_joint + 198
     K_MST = 2 * B_per_level  # master halving recurrence T(m) <= 2*B*m (Lean thm17-18)
     fname, dig = write_cert("cert09_explicit_linear_comparison_constant.json", {
         "kappa": 32,

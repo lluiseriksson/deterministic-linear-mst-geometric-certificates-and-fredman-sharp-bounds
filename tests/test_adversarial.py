@@ -239,7 +239,7 @@ def test_43_explicit_K_MST_bound():
     c9 = load_cert("cert09_explicit_linear_comparison_constant.json")
     assert c9["k_Bor_for_edge_halving"] == 124
     assert c9["k_Bor_joint"] == 137
-    assert c9["K_MST_master_bound_T_star_le_K_m"] == 942
+    assert c9["K_MST_master_bound_T_star_le_K_m"] == 944
     assert c9["K_MST_master_bound_T_star_le_K_m"] == 2 * c9["B_per_level_comparisons_per_m"]
 
 
@@ -301,7 +301,7 @@ def test_51_master_summary_cross_consistency():
     assert c16["geom_k_Bor"] == c9["k_Bor_for_edge_halving"] == 124
     assert c16["kps_k_Bor_lb"] == c8["kps_baselines"][0]["k_Bor_lb"] == 230
     assert c16["boruvka_phases_saved"] == 106
-    assert c16["K_MST_explicit_bound"] == 942
+    assert c16["K_MST_explicit_bound"] == 944
 
 
 def test_52_admissibility_support_cycle_edge_never_in_msf():

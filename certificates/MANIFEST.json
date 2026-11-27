@@ -10,13 +10,13 @@
     "cert06_kps_polylog_factorial_blowup.json": "45311a2137bc9f1be0a2fae5daa2c6bd9feed8f0e93a955d162730fd43985dc9",
     "cert07_geometric_stability_domain.json": "5ee9a1cb6270ee866ad8875ab05dd30c1142038b572875b25a90d4db619ed3d3",
     "cert08_zero_O_constants_and_boruvka_compression.json": "25b0de50873b11666f46a1f8eeb58aa248b6cea61d89c16dfb6536881f36655f",
-    "cert09_explicit_linear_comparison_constant.json": "816947d4f043fca222339e0d8025c84a48d4762203f4d41b2d2a66c9f33958d7",
+    "cert09_explicit_linear_comparison_constant.json": "16edc2c09e4332369fe39647a271cce37f302b12f8bc05c17c4450a05b913ef7",
     "cert10_boruvka_contraction_exact_graphs.json": "83e1690bd335bd45ea3b145515839639eea6a3af2f0b9a4f354ee518f32baaa7",
     "cert11_portal_spoke_batch_certificates.json": "e498a4a3c72be4106b9517162bdc49fd7cb2ddfd6ec6de6cfdfe414de6efcf8d",
     "cert12_cycle_support_filtering_exact.json": "227fa0f6e75bb5a132ba77b792f9974ad701411d5e7277bfbe26b90931d6a130",
     "cert13_exact_binomial_fact21_certificates.json": "f4f3bdf50d3fd9033755ac3a87138a5e2a1b0ec72a03e1917c3cbc79e45304df",
     "cert14_quota_k_selection_exact_bounds.json": "18089b9a8a9a69e5f7ebf4385a4116a8286ef2e7f4af30ac626e5460b6f2b859",
     "cert15_theta_epsilon_tradeoff_exact.json": "84299a1cd772c1aa0939b7fbf71a96273017692158adf9ad6c66f156c4c00b9a",
-    "cert16_master_summary_deterministic_mst.json": "63c43bc35b1e049cb772d65e3096beb5c3bd4b2ceb07bb0cf00c823776cf2ae3"
+    "cert16_master_summary_deterministic_mst.json": "7794e4a1ca345478cf6d16156baed1f033cd923fc6cecb43c519455ccbd5230c"
   }
 }
