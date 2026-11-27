@@ -37,12 +37,12 @@
       "terms_summed": 70
     },
     {
-      "exponent": "20.5",
+      "exponent": "(d-1)*d^19.5",
       "kappa": 2,
-      "label": "KPS_adm_d20_5_kappa2",
-      "partial_sum_floor": 58604634746628396569542,
+      "label": "KPS_adm_exact_dm1_d19_5_kappa2",
+      "partial_sum_floor": 56623091468696228955927,
       "peak_depth_d": 30,
-      "peak_term_floor": 3557261580744241364300,
+      "peak_term_floor": 3438686194719433318823,
       "terms_summed": 100
     }
   ]

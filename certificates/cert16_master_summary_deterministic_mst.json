@@ -1,5 +1,5 @@
 {
-  "K_MST_explicit_bound": 670,
+  "K_MST_explicit_bound": 942,
   "boruvka_phases_saved": 106,
   "certified_C_eps_reduction_floor": 47794664247071777,
   "critical_geometric_exponent": "rho < kappa^(1/13)",

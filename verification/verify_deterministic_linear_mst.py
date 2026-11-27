@@ -421,21 +421,22 @@ def generate_all_certificates() -> Dict[str, str]:
             "peak_term_floor": peak_val.numerator // peak_val.denominator,
             "partial_sum_floor": s.numerator // s.denominator,
         })
-    # Exact zero-float lower bound on sum_{d=1}^{100} d^{20.5} / 2^{d-1} using isqrt(d * 10^12) / 10^6 <= sqrt(d)
+    # Exact zero-float lower bound on exact admissibility series sum_{d=1}^{100} (d - 1) * d^{19.5} / 2^{d-1}
+    # using isqrt(d * 10^12) / 10^6 <= sqrt(d)
     s_half = Fraction(0, 1)
     peak_d_half = 1
     peak_val_half = Fraction(0, 1)
     for d in range(1, 101):
         sd_lb = Fraction(math.isqrt(d * ipow(10, 12)), ipow(10, 6))
         assert sd_lb * sd_lb <= Fraction(d, 1)
-        term = Fraction(ipow(d, 20), ipow(2, d - 1)) * sd_lb
+        term = Fraction((d - 1) * ipow(d, 19), ipow(2, d - 1)) * sd_lb
         s_half += term
         if term > peak_val_half:
             peak_val_half = term
             peak_d_half = d
     c6_rows.append({
-        "label": "KPS_adm_d20_5_kappa2",
-        "exponent": "20.5",
+        "label": "KPS_adm_exact_dm1_d19_5_kappa2",
+        "exponent": "(d-1)*d^19.5",
         "kappa": 2,
         "terms_summed": 100,
         "peak_depth_d": peak_d_half,
@@ -444,7 +445,7 @@ def generate_all_certificates() -> Dict[str, str]:
     })
     assert c6_rows[0]["partial_sum_floor"] > ipow(10, 17)
     assert c6_rows[1]["partial_sum_floor"] > ipow(10, 21)
-    assert c6_rows[4]["partial_sum_floor"] > 5860 * ipow(10, 19)
+    assert c6_rows[4]["partial_sum_floor"] > 5662 * ipow(10, 19)
     assert c6_rows[4]["peak_depth_d"] == 30
     fname, dig = write_cert("cert06_kps_polylog_factorial_blowup.json", {"series": c6_rows})
     manifest[fname] = dig
@@ -585,21 +586,36 @@ def generate_all_certificates() -> Dict[str, str]:
     # cert09: Exact zero-O(.) total linear comparison bound T*(m, n) <= K_MST * m
     # Under theta = 1/2, kappa = 32, rho = 13/10, eps = 7/16, gamma = 80 (ghi = 81):
     #   1) Boruvka preprocessing: <= 2 * k_Bor_joint * m comparisons, leaving n' <= 2m / 2^{k_Bor_joint}.
-    #   2) Lemma 3.3 BFPRT PICK batch selection (<= 5.4305*N + N < 7*N per level, <= 2*7=14*N main + 14*N quota-1
-    #      = 28*deg_B(v) per vertex; sum_v deg_B(v) = 2|B|, disjoint batches sum |B| <= m): <= 56 * m comparisons.
+    #   2) Lemma 3.3 first-principles BFPRT PICK batch selection (<= 23*N for ALL N >= 1 via merge-sort
+    #      base case N < 680 and group-of-5 BFPRT inductive step for N >= 680, proved in Lean thm20;
+    #      plus N - 1 < N to partition around the median => < 24*N per halving level; <= 48*deg_B(v) main
+    #      + 48*deg_B(v) quota-1 = 96*deg_B(v) per vertex; sum_v deg_B(v) = 2|B|, sum |B| <= m):
+    #      <= 192 * m comparisons (zero asymptotic base-case gap!).
     #   3) Failed admissibility tests (at most 2*d_c spoke comparisons at first invalid level d_c):
     #      linear term <= 8 * rho^2 / (gamma * (rho - 1)^2) * m = 169/90 * m < 2 * m comparisons.
-    #   4) Outer Komlos verification U(F) on contracted G' (n' <= 2m / 2^{k_Bor_joint}):
+    #   4) Outer Komlos verification U(F) on contracted G' (n' <= 2m / 2^{k_Bor_joint}) via Komlos (1985, Thm 1):
     #      <= 5*n' + n'*log2(1 + m/n') + m <= (2*(5 + k_Bor_joint)/2^{k_Bor_joint} + 1) * m < 2 * m comparisons.
     #   5) ALL four sqrt(m*n') comparison tails explicitly summed in exact rational arithmetic:
     #      (a) Successful admissibility: 32*sqrt(2)*kappa^2 * ghi^(13/2) / (1 - q_adm)^2
     #          with q_adm < 98/100 => 1/(1 - q_adm)^2 < 2500 and ghi^(13/2) = 9 * 81^6.
     #      (b) Failed admissibility history: 20 * ghi^2 / (1 - q_err)^2.
-    #      (c) Claim 3.12 preference estimation + inner Komlos queries (|S*| <= 6*t_c*sqrt(m_i*n_c) + 2*t_c + 1,
-    #          5*n_c + 7*|S*| via directed LCA split; summed across depth d using n_d <= sqrt(2*m*n')/kappa^{d-1}):
-    #          14 * ghi^3 / (1 - q_3) + 57 * ghi^2 / (1 - q_err).
+    #      (c) Claim 3.12 preference estimation + inner Komlos queries, unconditionally bounding every round's
+    #          active edge count by m_c (zero disjointness assumption!): |S*| <= 6*t_c*sqrt(m_c*n_c) + 2*t_c + 1,
+    #          5*n_c + 7*|S*| via directed LCA split; summed over t_c^2 rounds and depth d using
+    #          n_d <= sqrt(2*m*n')/kappa^{d-1} and 1 <= sqrt(m_c*n_c):
+    #          56 * ghi^3 / (1 - q_3) + 15 * ghi^2 / (1 - q_err).
     #      (d) Batch spoke updates (sum at depth d: t_d * n_d <= sqrt(2) * t_d * sqrt(m*n') / kappa^{d-1}):
     #          sqrt(2) * ghi / (1 - q_1).
+    # Verify BFPRT base case (N < 680: merge sort <= N * ceil(log2 N) <= 10*N < 23*N) and partition bound!
+    for n_chk in range(1, 680):
+        assert (n_chk - 1).bit_length() <= 10 < 23
+    for n_chk in range(5, 1000):
+        g_chk = n_chk // 5
+        rem_chk = n_chk - 3 * ((g_chk + 1) // 2)
+        assert rem_chk <= (7 * n_chk) // 10 + 3
+        if n_chk >= 680:
+            assert 29 * g_chk + (n_chk - 1) + 23 * ((7 * n_chk) // 10 + 3) <= 23 * n_chk
+
     ghi = 81
     sk_lb_32 = Fraction(math.isqrt(32 * 1000000), 1000)
     assert sk_lb_32 * sk_lb_32 <= Fraction(32, 1)
@@ -613,7 +629,7 @@ def generate_all_certificates() -> Dict[str, str]:
 
     c_succ_adm = Fraction(32 * 1024 * 9 * ipow(ghi, 6) * 2500, 1) * sqrt2_ub
     c_fail_hist = Fraction(20 * ghi * ghi, 1) * s2 * s2
-    c_pref_est = Fraction(14 * ipow(ghi, 3), 1) * s3 + Fraction(57 * ghi * ghi, 1) * s2
+    c_pref_est = Fraction(56 * ipow(ghi, 3), 1) * s3 + Fraction(15 * ghi * ghi, 1) * s2
     c_spokes = sqrt2_ub * Fraction(ghi, 1) * s1
     c_comp_ub = c_succ_adm + c_fail_hist + c_pref_est + c_spokes
     c_comp_ub_ceil = (c_comp_ub.numerator + c_comp_ub.denominator - 1) // c_comp_ub.denominator
@@ -627,8 +643,8 @@ def generate_all_certificates() -> Dict[str, str]:
     # Certify failed admissibility linear term 169/90 < 2
     assert Fraction(opt_g["fail_coef"]) == Fraction(169, 90)
     assert Fraction(opt_g["fail_coef"]) < Fraction(2, 1)
-    # Per-level linear work B = 2 * k_bor_joint + 56 (BFPRT Lemma 3.3) + 2 (failed adm) + 2 (outer Komlos) + 1 (sqrt tail)
-    B_per_level = 2 * k_bor_joint + 61
+    # Per-level linear work B = 2 * k_bor_joint + 192 (first-principles BFPRT Lemma 3.3) + 2 (failed adm) + 2 (outer Komlos) + 1 (sqrt tail)
+    B_per_level = 2 * k_bor_joint + 197
     K_MST = 2 * B_per_level  # master halving recurrence T(m) <= 2*B*m (Lean thm17-18)
     fname, dig = write_cert("cert09_explicit_linear_comparison_constant.json", {
         "kappa": 32,

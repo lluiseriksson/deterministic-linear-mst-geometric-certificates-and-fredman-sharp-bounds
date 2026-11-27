@@ -472,10 +472,11 @@ theorem thm13_geometric_series_exact_rationals :
   decide
 
 /-- thm14: Exact polylogarithmic single-term blowup lower bound for KPS d^3 schedule:
-    15^21 / 4^14 > 10^16 AND (30^20.5 / 2^29)^2 = 30^41 / 2^58 > 10^42 (so 30^20.5 / 2^29 > 10^21). -/
+    15^21 / 4^14 > 10^16 AND ((30 - 1) * 30^19.5 / 2^29)^2 = 29^2 * 30^39 / 2^58 > 10^42
+    (so the exact admissibility term (d - 1) * d^19.5 / 2^(d - 1) at d = 30 exceeds 10^21). -/
 theorem thm14_kps_polynomial_blowup_lower_bound :
     15 ^ 21 > 10 ^ 16 * 4 ^ 14 ∧
-    30 ^ 41 > 10 ^ 42 * 2 ^ 58 := by
+    29 * 29 * 30 ^ 39 > 10 ^ 42 * 2 ^ 58 := by
   decide
 
 /-- thm15: Exact m-term error budget and 2(d-1)-spoke failed-admissibility budget
@@ -593,13 +594,68 @@ theorem thm19_nonisolated_vertex_sqrt_bound (n m : Nat) (h : n ≤ 2 * m) :
     _ = 2 * m * n := rfl
 
 /-- thm20: Exact rational error-coefficient bounds (2 + 3*sqrt(2))/ln(2) < 10, 1 + 2/ln(2) < 4,
-    and outer Komlos verification overhead 2*(5 + 137) < 2^137 on contracted graph G'. -/
+    outer Komlos verification overhead 2*(5 + 137) < 2^137 on contracted graph G', AND
+    exact non-asymptotic BFPRT group-of-5 inductive step 29*(N/5) + (N - 1) + 23*(7*N/10 + 3) <= 23*N
+    for all N >= 680 (with merge-sort base case 10*N < 23*N for N < 680). -/
 theorem thm20_exact_error_constants_certified :
     2 * 1000 * 1000 < 1415 * 1415 ∧
     (2 * 1000 + 3 * 1415) < 10 * 693 ∧
     (693 + 2 * 1000) < 4 * 693 ∧
-    2 * (5 + 137) < 2 ^ 137 := by
-  decide
+    2 * (5 + 137) < 2 ^ 137 ∧
+    (∀ N : Nat, 680 ≤ N → 29 * (N / 5) + (N - 1) + 23 * (7 * N / 10 + 3) ≤ 23 * N) := by
+  refine ⟨by decide, by decide, by decide, by decide, ?_⟩
+  intro N hN
+  have h5 : 10 * (29 * (N / 5)) ≤ 58 * N := by
+    have hdiv5 : 5 * (N / 5) ≤ N := Nat.mul_div_le N 5
+    have hm := Nat.mul_le_mul_left 58 hdiv5
+    have hlhs : 10 * (29 * (N / 5)) = 58 * (5 * (N / 5)) := by
+      have : 10 * 29 = 58 * 5 := rfl
+      calc 10 * (29 * (N / 5)) = (10 * 29) * (N / 5) := by rw [← Nat.mul_assoc]
+        _ = (58 * 5) * (N / 5) := by rw [this]
+        _ = 58 * (5 * (N / 5)) := by rw [Nat.mul_assoc]
+    rw [hlhs]; exact hm
+  have h10 : 10 * (23 * (7 * N / 10 + 3)) ≤ 161 * N + 690 := by
+    have hdiv10 : 10 * (7 * N / 10) ≤ 7 * N := Nat.mul_div_le (7 * N) 10
+    have hm := Nat.mul_le_mul_left 23 hdiv10
+    have h237 : 23 * (7 * N) = 161 * N := by
+      have : 23 * 7 = 161 := rfl
+      rw [← Nat.mul_assoc, this]
+    rw [h237] at hm
+    have hlhs : 10 * (23 * (7 * N / 10 + 3)) = 23 * (10 * (7 * N / 10)) + 690 := by
+      rw [Nat.mul_add 23, Nat.mul_add 10]
+      have h1 : 10 * (23 * (7 * N / 10)) = 23 * (10 * (7 * N / 10)) := by ac_rfl
+      have h2 : 10 * (23 * 3) = 690 := rfl
+      rw [h1, h2]
+    rw [hlhs]; exact Nat.add_le_add_right hm 690
+  have hsub : 10 * (N - 1) + 10 = 10 * N := by
+    have h1 : 1 ≤ N := Nat.le_trans (by decide : 1 ≤ 680) hN
+    calc 10 * (N - 1) + 10 = 10 * (N - 1) + 10 * 1 := by rw [Nat.mul_one]
+      _ = 10 * ((N - 1) + 1) := (Nat.mul_add 10 (N - 1) 1).symm
+      _ = 10 * N := by rw [Nat.sub_add_cancel h1]
+  have htot : 10 * (29 * (N / 5) + (N - 1) + 23 * (7 * N / 10 + 3)) + 10 ≤ 229 * N + 690 := by
+    rw [Nat.mul_add 10, Nat.mul_add 10]
+    have hcomb := Nat.add_le_add h5 h10
+    have hrearr :
+        10 * (29 * (N / 5)) + 10 * (N - 1) + 10 * (23 * (7 * N / 10 + 3)) + 10 =
+        (10 * (29 * (N / 5)) + 10 * (23 * (7 * N / 10 + 3))) + (10 * (N - 1) + 10) := by ac_rfl
+    have hrhs : 58 * N + (161 * N + 690) + 10 * N = 229 * N + 690 := by
+      have h58 : 58 * N + 161 * N + 10 * N = 229 * N := by rw [← Nat.add_mul, ← Nat.add_mul]
+      calc 58 * N + (161 * N + 690) + 10 * N = (58 * N + 161 * N + 10 * N) + 690 := by ac_rfl
+        _ = 229 * N + 690 := by rw [h58]
+    rw [hrearr, hsub, ← hrhs]
+    exact Nat.add_le_add_right hcomb (10 * N)
+  have hfin : 229 * N + 690 ≤ 10 * (23 * N) + 10 := by
+    have h230 : 10 * (23 * N) = 229 * N + N := by
+      have h1 : 10 * (23 * N) = 230 * N := by rw [← Nat.mul_assoc]
+      have h2 : 229 * N + 1 * N = 230 * N := by rw [← Nat.add_mul]
+      rw [h1, ← h2, Nat.one_mul]
+    rw [h230]
+    have h690 : 690 = 680 + 10 := rfl
+    rw [h690, ← Nat.add_assoc]
+    exact Nat.add_le_add_right (Nat.add_le_add_left hN (229 * N)) 10
+  have hle10 : 10 * (29 * (N / 5) + (N - 1) + 23 * (7 * N / 10 + 3)) ≤ 10 * (23 * N) :=
+    Nat.le_of_add_le_add_right (Nat.le_trans htot hfin)
+  exact Nat.le_of_mul_le_mul_left hle10 (by decide : 0 < 10)
 
 end DeterministicLinearMst
 

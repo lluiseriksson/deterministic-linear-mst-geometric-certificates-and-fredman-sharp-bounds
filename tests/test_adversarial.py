@@ -206,9 +206,9 @@ def test_34_kps_polylog_adm_blowup():
     c6 = load_cert("cert06_kps_polylog_factorial_blowup.json")
     assert c6["series"][1]["partial_sum_floor"] > vm.ipow(10, 21)
     assert c6["series"][2]["partial_sum_floor"] > vm.ipow(10, 23)
-    assert c6["series"][4]["label"] == "KPS_adm_d20_5_kappa2"
+    assert c6["series"][4]["label"] == "KPS_adm_exact_dm1_d19_5_kappa2"
     assert c6["series"][4]["peak_depth_d"] == 30
-    assert c6["series"][4]["partial_sum_floor"] > 5860 * vm.ipow(10, 19)
+    assert c6["series"][4]["partial_sum_floor"] > 5662 * vm.ipow(10, 19)
 
 
 @pytest.mark.parametrize("idx", [0, 1, 2, 3, 4, 5])
@@ -239,7 +239,7 @@ def test_43_explicit_K_MST_bound():
     c9 = load_cert("cert09_explicit_linear_comparison_constant.json")
     assert c9["k_Bor_for_edge_halving"] == 124
     assert c9["k_Bor_joint"] == 137
-    assert c9["K_MST_master_bound_T_star_le_K_m"] == 670
+    assert c9["K_MST_master_bound_T_star_le_K_m"] == 942
     assert c9["K_MST_master_bound_T_star_le_K_m"] == 2 * c9["B_per_level_comparisons_per_m"]
 
 
@@ -301,7 +301,7 @@ def test_51_master_summary_cross_consistency():
     assert c16["geom_k_Bor"] == c9["k_Bor_for_edge_halving"] == 124
     assert c16["kps_k_Bor_lb"] == c8["kps_baselines"][0]["k_Bor_lb"] == 230
     assert c16["boruvka_phases_saved"] == 106
-    assert c16["K_MST_explicit_bound"] == 670
+    assert c16["K_MST_explicit_bound"] == 942
 
 
 def test_52_admissibility_support_cycle_edge_never_in_msf():

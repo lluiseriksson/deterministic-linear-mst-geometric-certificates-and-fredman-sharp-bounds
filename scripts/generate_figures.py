@@ -91,13 +91,13 @@ def make_fig2():
     # (a) Term-by-term blowup at depth d = 1..40: use Python float to prevent int64 overflow!
     ds = [float(d) for d in range(1, 41)]
     kps_msf = np.array([(d ** 21) / (4.0 ** (d - 1)) for d in ds])
-    kps_adm = np.array([(d ** 20.5) / (2.0 ** (d - 1)) for d in ds])
+    kps_adm = np.array([max(1e-12, (d - 1.0) * (d ** 19.5) / (2.0 ** (d - 1))) for d in ds])
     geom_msf = np.array([((1.30 ** 7) / 32.0) ** (d - 1) for d in ds])
-    geom_adm = np.array([d * (((1.30 ** 6.5) / math.sqrt(32.0)) ** (d - 1)) for d in ds])
+    geom_adm = np.array([max(1e-12, (d - 1.0) * (((1.30 ** 6.5) / math.sqrt(32.0)) ** (d - 1))) for d in ds])
 
-    ax1.semilogy(ds, kps_adm, "-", color="#991b1b", lw=1.9, label=r"KPS $d^{20.5}/2^{d-1}$ (sum $5.86\times 10^{22}$)")
+    ax1.semilogy(ds[1:], kps_adm[1:], "-", color="#991b1b", lw=1.9, label=r"KPS $(d-1)d^{19.5}/2^{d-1}$ (sum $5.66\times 10^{22}$)")
     ax1.semilogy(ds, kps_msf, "--", color="#dc2626", lw=1.7, label=r"KPS $d^{21}/4^{d-1}$ (sum $1.55\times 10^{17}$)")
-    ax1.semilogy(ds, geom_adm, "-", color="#1d4ed8", lw=1.9, label=r"Geom. $(32,1.30)$ adm. term (bounded)")
+    ax1.semilogy(ds[1:], geom_adm[1:], "-", color="#1d4ed8", lw=1.9, label=r"Geom. $(32,1.30)$ adm. term (bounded)")
     ax1.semilogy(ds, geom_msf, "--", color="#059669", lw=1.7, label=r"Geom. $(32,1.30)$ MSF term (sum $1.24$)")
     ax1.set_title("(a) Per-Level Recursion Terms: Polynomial Blowup vs. Geometric")
     ax1.set_xlabel(r"Recursion depth $d$")

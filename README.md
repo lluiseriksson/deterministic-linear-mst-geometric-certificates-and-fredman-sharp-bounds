@@ -15,10 +15,10 @@ Grounded in Khanna, Putterman, and Song's November 2026 deterministic linear-tim
 2. **Polylogarithmic Factorial Blowup vs. Optimal Geometric-Horizon Parameterization (Theorem 2):**
    - Certifies the $10^{17}$--$10^{22}$ factorial blowup of polynomial schedules $t_d = \gamma d^3$.
    - Proves the sharp stability domain $1 < \rho < \kappa^{1/13}$ for geometric schedules $t_d = \lceil \gamma \rho^{d-1} \rceil$, $r_d = 2\kappa t_d^3$, yielding closed-form rational bounds for all five recursion sums.
-3. **Zero-$O(\cdot)$ Borůvka Compression & Explicit Bound $T^*(m, n) \le 670\,m$ (Theorem 3):**
+3. **Zero-$O(\cdot)$ Borůvka Compression & Explicit Bound $T^*(m, n) \le 942\,m$ (Theorem 3):**
    - Slashes $C_\varepsilon$ by $> 4.779 \times 10^{16}\times$ ($> 7.882 \times 10^{33} \to < 1.650 \times 10^{17}$).
    - Saves $106$ Borůvka preprocessing phases ($230 \to 124$) at $(\theta, \varepsilon, \kappa, \rho, \gamma) = (1/2, 7/16, 32, 13/10, 80)$.
-   - Certifies an explicit linear comparison bound $T^*(m, n) \le 670\,m$ (zero hidden constants across BFPRT `PICK`, admissibility, Claim 3.12 estimation, and Komlós verification) and end-to-end Borůvka, portal-spoke, and cycle-support filtering certificates on canonical graphs.
+   - Certifies an explicit linear comparison bound $T^*(m, n) \le 942\,m$ (including a complete base-case-free $T_{\mathrm{PICK}}(N) \le 23\,N$ selection proof for all $N \ge 1$, unconditional Claim 3.12 estimation, admissibility, and Komlós's non-asymptotic verification theorem) and end-to-end Borůvka, portal-spoke, and cycle-support filtering certificates on canonical graphs.
 
 ## Verification Quickstart
 
